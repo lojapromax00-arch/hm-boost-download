@@ -16,7 +16,7 @@
   --texto: #f5f5f7;
   --sutil: #a1a1a8;
   --fraco: #6e6e76;
-  --vidro: rgba(40, 43, 56, 0.5);
+  --vidro: rgba(36, 43, 64, 0.55);
   --vidro-forte: rgba(58, 60, 74, 0.72);
   --vidro-borda: rgba(255, 255, 255, 0.12);
   --brilho: rgba(255, 255, 255, 0.15);
@@ -41,6 +41,7 @@ ul { padding: 0; list-style: none; }
 
 /* fundo vivo: manchas azuis que andam devagar por trás do vidro */
 #fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--fundo); }
+#fundo { contain: strict; }
 #fundo i { position: absolute; border-radius: 50%; filter: blur(120px); will-change: transform; }
 #fundo i:nth-child(1) { width: 760px; height: 760px; left: -240px; top: -280px; background: rgba(10, 132, 255, 0.40); animation: deriva1 26s ease-in-out infinite alternate; }
 #fundo i:nth-child(2) { width: 860px; height: 860px; right: -320px; top: 20%; background: rgba(0, 88, 208, 0.40); animation: deriva2 32s ease-in-out infinite alternate; }
@@ -48,12 +49,15 @@ ul { padding: 0; list-style: none; }
 @keyframes deriva1 { to { transform: translate(120px, 90px) scale(1.08); } }
 @keyframes deriva2 { to { transform: translate(-140px, -60px) scale(0.94); } }
 
-.vidro { background: var(--vidro); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--vidro-borda); box-shadow: inset 0 1px 0 var(--brilho), var(--sombra); }
+.vidro { background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: inset 0 1px 0 var(--brilho), var(--sombra); }
+header .vidro { background: rgba(30, 34, 48, 0.62); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
 .miolo { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
 
 /* topo */
 header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
-.barra { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 999px; }
+.barra { position: relative; display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 999px; }
+/* quanto da página já passou, num fio embaixo da barra */
+.prog { position: absolute; left: 26px; right: 26px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(10, 132, 255, 0), var(--acento) 30%, var(--acento-claro)); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.015em; }
 .marca img { width: 38px; filter: drop-shadow(0 4px 10px rgba(10, 132, 255, 0.35)); }
 .barra nav { display: flex; gap: 4px; margin-left: auto; }
@@ -79,6 +83,7 @@ header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
 .heroi-lado > * { animation: sobe 1s cubic-bezier(.2, .8, .2, 1) both, boia 7s ease-in-out 1s infinite; }
 .heroi-lado > :nth-child(2) { animation-delay: .65s, 1.6s; animation-duration: 1s, 8.5s; }
 @keyframes boia { 50% { transform: translateY(-8px); } }
+.parado, .parado * { animation-play-state: paused !important; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .duo > div { border-radius: 22px; padding: 16px 18px; }
 .duo small { display: block; color: var(--sutil); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -91,7 +96,8 @@ header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
 .fps-mini { margin-top: 12px; }
 .fps-mini .pilula-fps { display: inline-flex; padding: 9px 15px; }
 .fps-mini p { color: var(--sutil); font-size: 12px; margin-top: 10px; }
-.heroi-texto { max-width: 720px; }
+.heroi-texto { max-width: 720px; will-change: transform, opacity; }
+.heroi-lado { will-change: transform, opacity; }
 .heroi .logo { width: 132px; margin: 0 0 14px -10px; filter: drop-shadow(0 14px 34px rgba(10, 132, 255, 0.45)); animation: flutua 6s ease-in-out infinite; }
 @keyframes flutua { 50% { transform: translateY(-7px); } }
 .etiqueta { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; font-size: 13.5px; color: var(--sutil); margin-bottom: 20px; }
@@ -174,7 +180,13 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .capitulo.ativo small i { color: #fff; background: var(--acento); box-shadow: 0 0 0 6px rgba(10, 132, 255, 0.18), 0 0 26px rgba(10, 132, 255, 0.65); transform: scale(1.12); }
 .capitulo h3 { font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -0.038em; line-height: 1.06; margin-top: 14px; text-wrap: balance; }
 .capitulo p { color: var(--sutil); font-size: 17.5px; margin-top: 14px; max-width: 450px; }
+.capitulo h3, .capitulo p { transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .6s ease; }
+.capitulo:not(.ativo) h3, .capitulo:not(.ativo) p { transform: translateY(12px); filter: blur(1.5px); }
+.capitulo.ativo h3 { transition-delay: .05s; }
+.capitulo.ativo p { transition-delay: .13s; }
 .presa { position: sticky; top: calc(50vh - 196px); height: 470px; }
+/* luz azul atrás da vitrine, que anda conforme a rolagem */
+.presa::before { content: ""; will-change: transform; position: absolute; inset: -12% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.08) 60%, transparent); filter: blur(50px); transform: translate(calc(sin(calc(var(--f, 0) * 1.4rad)) * 46px), calc(cos(calc(var(--f, 0) * 1.1rad)) * 30px)) scale(calc(1 + sin(calc(var(--f, 0) * 2.2rad)) * 0.08)); pointer-events: none; }
 /* bolinhas embaixo da vitrine: mostram em qual tela está e levam a outra */
 .pontos { position: absolute; left: 0; right: 0; bottom: -44px; display: flex; justify-content: center; gap: 8px; }
 .pontos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); cursor: pointer; transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s; }
@@ -183,22 +195,34 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .vitrine { position: absolute; inset: 0; border-radius: 30px; padding: 26px; overflow: hidden; opacity: 0; transform: perspective(1400px) translateY(44px) rotateX(8deg) scale(0.94); filter: blur(8px); transition: opacity .55s ease, transform .9s cubic-bezier(.2, .8, .2, 1), filter .6s ease; pointer-events: none; display: flex; flex-direction: column; }
 .vitrine.antes { transform: perspective(1400px) translateY(-44px) rotateX(-8deg) scale(0.94); }
 .vitrine.ativa { opacity: 1; transform: none; filter: none; }
+/* com movimento ligado, a troca acompanha o dedo: quem manda é a rolagem */
+.presa.rola .vitrine { transition: none; will-change: transform, opacity, filter; }
 .vitrine.cheia { padding: 0; }
 .vitrine .rotulo { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sutil); font-weight: 600; margin-bottom: 18px; }
-.vitrine .rotulo b { color: var(--texto); font-size: 15px; }
+.vitrine .rotulo { gap: 12px; }
+.vitrine .rotulo b { color: var(--texto); font-size: 15px; white-space: nowrap; }
+.vitrine .rotulo span { text-align: right; }
 
 /* cena 1: otimizar */
-.v-boost { flex: 1; display: grid; grid-template-columns: 190px 1fr; gap: 28px; align-items: center; }
-.anel-g { position: relative; width: 190px; height: 190px; }
+.perfis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.perfil { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); transition: background .35s, border-color .35s, transform .15s, box-shadow .35s; }
+.perfil > i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.28); flex: none; transition: all .3s; }
+.perfil b { display: block; font-size: 14.5px; }
+.perfil small { display: block; color: var(--sutil); font-size: 12px; line-height: 1.35; }
+.perfil.aperta { transform: scale(.96); }
+.perfil.on { background: rgba(10, 132, 255, 0.14); border-color: rgba(100, 210, 255, 0.45); box-shadow: 0 0 24px rgba(10, 132, 255, 0.18); }
+.perfil.on > i { border: 5px solid var(--acento); background: #fff; }
+.v-boost { flex: 1; display: grid; grid-template-columns: 160px 1fr; gap: 26px; align-items: center; min-height: 0; }
+.anel-g { position: relative; width: 160px; height: 160px; }
 .anel-g svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .anel-g circle { fill: none; stroke-width: 9; }
 .anel-g .t { stroke: rgba(255, 255, 255, 0.08); }
 .anel-g .a { stroke: url(#g-anel); stroke-linecap: round; }
 .anel-g .centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.anel-g .centro b { font: 700 44px/1 var(--titulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.anel-g .centro b { font: 700 38px/1 var(--titulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .anel-g .centro span { color: var(--sutil); font-size: 13px; margin-top: 4px; }
-.etapas { display: grid; gap: 10px; }
-.etapas li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14.5px; color: var(--sutil); transition: color .3s, background .3s; }
+.etapas { display: grid; gap: 8px; }
+.etapas li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14.5px; color: var(--sutil); transition: color .3s, background .3s; }
 .etapas li .e { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.22); flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 900; transition: all .3s; }
 .etapas li.indo { color: var(--texto); }
 .etapas li.indo .e { border-color: var(--acento); border-top-color: transparent; animation: gira .8s linear infinite; }
@@ -206,7 +230,7 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .etapas li.feita .e { border-color: var(--verde); background: var(--verde); color: #04210d; animation: none; }
 .etapas li.feita .e::after { content: "✓"; }
 @keyframes gira { to { transform: rotate(360deg); } }
-.aviso-fim { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: rgba(48, 209, 88, 0.12); border: 1px solid rgba(48, 209, 88, 0.25); font-size: 14px; opacity: 0; transform: translateY(8px); transition: all .4s; }
+.aviso-fim { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: rgba(48, 209, 88, 0.12); border: 1px solid rgba(48, 209, 88, 0.25); font-size: 14px; opacity: 0; transform: translateY(8px); transition: all .4s; }
 .aviso-fim.on { opacity: 1; transform: none; }
 .aviso-fim b { color: var(--verde); }
 
@@ -298,7 +322,10 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .jogo .seta.on { opacity: 1; transform: none; }
 
 /* cena 6: drivers */
-.drv { display: grid; gap: 10px; flex: 1; align-content: center; }
+.drv { display: grid; gap: 10px; flex: 1; align-content: start; }
+.drv-nota { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(100, 210, 255, 0.18); color: #b9dcff; font-size: 13px; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.drv-nota.on { opacity: 1; transform: none; }
+.drv-nota::before { content: "i"; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--titulo); background: var(--acento); color: #fff; }
 .drv li { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); }
 .drv .ic { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow .5s; }
 .drv .ic svg { width: 26px; height: 26px; }
@@ -309,6 +336,16 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .drv .intel svg { width: 32px; height: 32px; }
 .drv .bios { background: rgba(255, 255, 255, 0.08); color: var(--sutil); }
 .drv .bios svg { width: 22px; height: 22px; }
+.pc-pecas { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; margin-bottom: 12px; font-size: 12.5px; color: var(--sutil); }
+.pc-pecas .peca { padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--linha); color: var(--texto); font-weight: 600; font-size: 12.5px; animation: pop .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.pc-pecas .olhando { display: inline-flex; align-items: center; gap: 8px; }
+.pc-pecas .olhando::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acento-claro); box-shadow: 0 0 10px var(--acento); animation: pisca 1s ease-in-out infinite; }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes pisca { 50% { opacity: .3; } }
+.drv li { animation: entra .55s cubic-bezier(.2, .8, .2, 1) both; }
+.drv.sai { opacity: 0; transform: translateY(-8px); transition: opacity .35s, transform .35s; }
+@keyframes entra { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.drv li.baixando .ic { box-shadow: inset 0 0 0 1px rgba(100, 210, 255, 0.6), 0 0 18px rgba(10, 132, 255, 0.4); }
 .drv li.baixando .nv { box-shadow: inset 0 0 0 1px rgba(118, 185, 0, 0.6), 0 0 18px rgba(118, 185, 0, 0.35); }
 .drv b { font-weight: 600; font-size: 14.5px; grid-column: 2; grid-row: 1; }
 .drv small { color: var(--sutil); font-size: 12.5px; grid-column: 2; grid-row: 2; }
@@ -332,10 +369,19 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .bloco h3 { font-size: 19px; letter-spacing: -0.02em; }
 .bloco p { color: var(--sutil); font-size: 14.5px; margin-top: 4px; max-width: 420px; }
 .vivo { margin-top: auto; }
-.b-jogo { grid-column: span 2; grid-row: span 2; }
+.b-grande { grid-column: span 2; grid-row: span 2; }
 .b-serv { grid-column: span 2; }
-.b-jogo h3 { font-size: 26px; }
-.b-jogo p { font-size: 16px; }
+.b-grande h3 { font-size: 26px; }
+.b-grande p { font-size: 16px; }
+.b-grande .vivo { flex: 1; display: flex; }
+.b-grande .v-net { padding: 8px 0 0; }
+/* Timer: tique-taque grosso e fino */
+.tm-num { font: 700 40px/1 var(--titulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tm-num span { font-size: 16px; color: var(--sutil); font-weight: 600; margin-left: 4px; }
+.tm-tiques { display: flex; gap: 4px; height: 22px; align-items: flex-end; margin: 12px 0 10px; }
+.tm-tiques i { flex: 1; height: 40%; border-radius: 2px; background: rgba(255, 255, 255, 0.1); transition: height .12s, background .12s; }
+.tm-tiques i.on { height: 100%; background: var(--acento-claro); }
+.tm-leg { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--sutil); gap: 8px; }
 /* peças comuns das demonstrações */
 .linha-v { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14px; transition: opacity .5s, background .5s; }
 .linha-v .nome { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -352,7 +398,7 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 /* Modo Jogo */
 .mj-topo { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--linha); margin-bottom: 12px; }
 .mj-topo .jogo-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 13px/1 var(--titulo); background: linear-gradient(135deg, #2a3446, #161b26); color: #ffb648; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow .5s; }
-.b-jogo.jogando .mj-topo .jogo-ic { box-shadow: inset 0 0 0 1px rgba(255, 182, 72, 0.5), 0 0 24px rgba(255, 160, 40, 0.35); }
+.jogando .mj-topo .jogo-ic { box-shadow: inset 0 0 0 1px rgba(255, 182, 72, 0.5), 0 0 24px rgba(255, 160, 40, 0.35); }
 .mj-topo div { flex: 1; }
 .mj-topo b { display: block; font-size: 15px; }
 .mj-topo small { color: var(--sutil); font-size: 12.5px; }
@@ -361,13 +407,14 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .mj-lista .linha-v.baixa em { color: var(--laranja); }
 .mj-lista .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; transition: background .4s; }
 .mj-lista .linha-v.baixa .ponto { background: var(--laranja); }
+.v-jogo { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .mj-cpu { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--sutil); }
-.mj-cpu .barra { flex: 1; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.mj-cpu .barra i { display: block; height: 100%; width: 30%; border-radius: 8px; background: linear-gradient(90deg, var(--acento), var(--acento-claro)); transition: width 1s cubic-bezier(.2, .8, .2, 1); }
+.mj-cpu .trilho { flex: 1; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.mj-cpu .trilho i { display: block; height: 100%; width: 30%; border-radius: 8px; background: linear-gradient(90deg, var(--acento), var(--acento-claro)); transition: width 1s cubic-bezier(.2, .8, .2, 1); }
 .mj-cpu b { color: var(--texto); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
 
 /* Config do FalleN: a mira mudando */
-.mira-caixa { height: 118px; border-radius: 18px; background: radial-gradient(80% 90% at 50% 40%, #4a5a6e, #1c232e); border: 1px solid var(--linha); position: relative; overflow: hidden; }
+.mira-caixa { height: 112px; flex: none; border-radius: 18px; background: radial-gradient(80% 90% at 50% 40%, #4a5a6e, #1c232e); border: 1px solid var(--linha); position: relative; overflow: hidden; }
 .mira-caixa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(160, 128, 88, 0.35) 58%); }
 .mira-v { position: absolute; left: 50%; top: 50%; --g: 3px; --l: 9px; }
 .mira-v i { position: absolute; background: #5dff8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); transition: all .5s cubic-bezier(.3, 1.3, .5, 1); }
@@ -375,7 +422,13 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .mira-v i:nth-child(2) { width: 2px; height: var(--l); left: -1px; top: var(--g); }
 .mira-v i:nth-child(3) { height: 2px; width: var(--l); top: -1px; right: var(--g); }
 .mira-v i:nth-child(4) { height: 2px; width: var(--l); top: -1px; left: var(--g); }
-.mira-dados { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.mira-caixa .chip { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
+.v-fallen { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.diag .m.vazio { background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2); }
+.diag .m.indo { background: none; border: 2px solid var(--acento); border-top-color: transparent; animation: gira .8s linear infinite; }
+.fl-rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--sutil); }
+.fl-rodape .chip { display: inline-flex; align-items: center; gap: 6px; }
+.fl-rodape .chip svg { width: 13px; height: 13px; }
 
 /* Tudo volta */
 .volta .linha-v { margin-bottom: 10px; }
@@ -486,17 +539,43 @@ footer a { color: var(--acento-claro); }
   .capitulo p { font-size: 15.5px; margin-top: 10px; }
   .vitrine { padding: 18px; border-radius: 24px; }
   .vitrine.cheia { padding: 0; }
-  .v-boost { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
-  .anel-g { width: 128px; height: 128px; }
-  .anel-g .centro b { font-size: 30px; }
-  .etapas { width: 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .etapas li { padding: 9px 10px; font-size: 12.5px; gap: 8px; }
+  .perfis { gap: 8px; margin-bottom: 10px; }
+  .perfil { padding: 9px 11px; gap: 9px; }
+  .perfil small { display: none; }
+  .perfil b { font-size: 13.5px; }
+  .v-boost { grid-template-columns: 104px 1fr; gap: 14px; }
+  .anel-g { width: 104px; height: 104px; }
+  .anel-g .centro b { font-size: 25px; }
+  .anel-g .centro span { font-size: 11px; }
+  .etapas { gap: 6px; }
+  .etapas li { padding: 7px 10px; font-size: 12.5px; gap: 8px; }
+  .etapas li .e { width: 16px; height: 16px; font-size: 9px; }
+  .mj-topo { padding: 10px 12px; margin-bottom: 8px; }
+  .mj-topo .jogo-ic { width: 38px; height: 38px; }
+  .mj-lista { gap: 6px; }
+  .mj-lista .linha-v { padding: 7px 10px; font-size: 13px; }
+  .mira-caixa { height: 54px; }
+  .presa::before { inset: -6% 0; transform: none; }
+  .v-jogo .mj-lista .linha-v:nth-child(4) { display: none; }
+  .mj-cpu { margin-top: 10px; }
+  .fl li { padding: 7px 12px; font-size: 13px; }
+  .fl li span { white-space: nowrap; }
+  .fl li em { font-size: 11.5px; text-align: right; }
+  .pc-pecas .olhando, .pc-pecas > span:not(.peca) { font-size: 0; gap: 0; }
+  .pc-pecas > span:not(.peca)::before { font-size: 12px; }
+  .grafico { min-height: 70px; }
+  .placar { margin-bottom: 10px; gap: 8px; }
+  .placar div { padding: 9px 10px; }
+  .legenda-g { font-size: 11.5px; gap: 10px; margin-top: 8px; }
+  .v-fallen { gap: 8px; }
+  .fl-rodape { display: none; }
   .aviso-fim { display: none; }
   .v-net { grid-template-columns: 1fr; gap: 10px; }
   .medidas { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .medidas div { padding: 8px 10px; }
   .medidas b { font-size: 17px; }
   .vel { max-width: 210px; }
+  .b-grande .vel { margin-bottom: 30px; }
   .vel .meio b { font-size: 32px; }
   .placar b { font-size: 22px; }
   .drv { gap: 8px; }
@@ -506,17 +585,20 @@ footer a { color: var(--acento-claro); }
   .drv .amd svg, .drv .intel svg { width: 30px; height: 30px; }
   .pista { height: 64px; }
   .diag li { padding: 9px 12px; font-size: 13.5px; }
-  .diag li:nth-child(4) { display: none; }
+  .diag:not(.fl) li:nth-child(4) { display: none; }
+  .pc-pecas { margin-bottom: 8px; min-height: 26px; }
+  .drv-nota { display: none; }
+  .pc-pecas .peca { padding: 4px 9px; font-size: 11.5px; }
 }
 @media (max-width: 560px) {
   .bento { grid-template-columns: 1fr; }
-  .b-jogo, .b-serv { grid-column: auto; grid-row: auto; }
+  .b-grande, .b-serv { grid-column: auto; grid-row: auto; }
   .serv { grid-template-columns: 1fr; }
   .mj-topo small { display: none; }
   .mj-cpu { flex-wrap: wrap; }
   .mj-cpu > span:first-child { flex-basis: 100%; }
-  .b-jogo h3 { font-size: 22px; }
-  .b-jogo p { font-size: 15px; }
+  .b-grande h3 { font-size: 22px; }
+  .b-grande p { font-size: 15px; }
   .presa { height: 330px; }
   .capitulo p { font-size: 14.5px; }
   .jogo .hud { font-size: 17px; bottom: 10px; }
@@ -531,6 +613,10 @@ footer a { color: var(--acento-claro); }
 @media (prefers-reduced-motion: no-preference) {
   .surge { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
   .surge.visto { opacity: 1; transform: none; }
+  .titulo-sec.surge h2 { filter: blur(10px); transform: translateY(16px) scale(.97); transition: filter 1s ease .1s, transform 1.1s cubic-bezier(.2, .8, .2, 1) .1s; }
+  .titulo-sec.surge.visto h2 { filter: none; transform: none; }
+  .titulo-sec.surge p { opacity: 0; transition: opacity 1s ease .3s; }
+  .titulo-sec.surge.visto p { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
@@ -558,6 +644,7 @@ footer a { color: var(--acento-claro); }
       <a href="#instalar">Instalar</a>
     </nav>
     <a class="btn primario mini baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">Baixar</a>
+    <span class="prog" id="prog" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -630,42 +717,51 @@ footer a { color: var(--acento-claro); }
     <div class="historia" id="historia">
         <div class="capitulos" id="capitulos">
           <span class="linha" aria-hidden="true"><i id="linha"></i></span>
-          <div class="capitulo" data-cena="0">
-            <small><i>1</i>UM CLIQUE</small>
-            <h3>Otimiza o PC inteiro de uma vez.</h3>
-            <p>Ajustes do Windows, limpeza de disco e apps de fábrica, com ponto de restauração antes. Se não gostar, tudo volta.</p>
+          <div class="capitulo" data-cena="0" data-n="01">
+            <small><i>1</i>PERFIS</small>
+            <h3>Escolha o boost e pronto.</h3>
+            <p>Para o seu PC: Modo Jogo e os ajustes certos para as suas peças. Competitivo: tudo isso e ainda corta efeitos visuais e recursos pouco usados. Antes, um ponto de restauração; se não gostar, tudo volta.</p>
           </div>
-          <div class="capitulo" data-cena="1">
+          <div class="capitulo" data-cena="1" data-n="02">
             <small><i>2</i>DIAGNÓSTICO</small>
-            <h3>Acha o que está fora do lugar.</h3>
-            <p>Monitor preso em 60 Hz, memória fora do XMP, driver antigo. O que dá para corrigir já vem com botão.</p>
+            <h3>Acha o que segura o seu FPS.</h3>
+            <p>É aqui que está o ganho grande: monitor preso em 60 Hz, memória fora do XMP, driver antigo. O app lê as suas peças, explica o problema e o que dá para corrigir já vem com botão.</p>
           </div>
-          <div class="capitulo" data-cena="2">
-            <small><i>3</i>TESTE DE FPS</small>
+          <div class="capitulo" data-cena="2" data-n="03">
+            <small><i>3</i>MODO JOGO</small>
+            <h3>Abriu o jogo, o resto espera.</h3>
+            <p>Discord, navegador e atualizadores vão para prioridade baixa e economia de energia, e o processador fica para o jogo. Fechou o jogo, tudo volta sozinho.</p>
+          </div>
+          <div class="capitulo" data-cena="3" data-n="04">
+            <small><i>4</i>TESTE DE FPS</small>
             <h3>Mede antes e depois, no seu PC.</h3>
-            <p>Roda o mesmo mapa de benchmark do CS2 sem e com o boost. No PC de quem fez o app, a Config do FalleN levou a média de 281 para 306 FPS.</p>
+            <p>Roda o mapa de benchmark do CS2 sem e com o boost e mostra quanto mudou. No PC de quem fez o app, a Config do FalleN levou a média de 281 para 306 FPS.</p>
           </div>
-          <div class="capitulo" data-cena="3">
-            <small><i>4</i>INTERNET</small>
-            <h3>Velocidade e ping de verdade.</h3>
-            <p>Download, upload e ping, medidos como nos testes de internet, e quanto o ping sobe quando a rede está cheia.</p>
+          <div class="capitulo" data-cena="4" data-n="05">
+            <small><i>5</i>CONFIG DO FALLEN</small>
+            <h3>A config do FalleN, no seu mouse.</h3>
+            <p>Teclas, mira e vídeo iguais aos do FalleN, com a sensibilidade calculada para o DPI do seu mouse. Na placa NVIDIA, energia no máximo e V-Sync desligado. O Desfazer põe tudo como estava.</p>
           </div>
-          <div class="capitulo" data-cena="4">
-            <small><i>5</i>OVERLAY</small>
+          <div class="capitulo" data-cena="5" data-n="06">
+            <small><i>6</i>OVERLAY</small>
             <h3>FPS no canto, longe do radar.</h3>
             <p>Só o número, discreto, no canto de cima à direita. Fora do jogo ele some sozinho.</p>
           </div>
-          <div class="capitulo" data-cena="5">
-            <small><i>6</i>DRIVERS</small>
+          <div class="capitulo" data-cena="6" data-n="07">
+            <small><i>7</i>DRIVERS</small>
             <h3>Driver certo, direto do fabricante.</h3>
-            <p>O HM Boost reconhece as peças do seu PC e puxa o driver direto de cada fabricante: NVIDIA, AMD ou Intel, com a assinatura checada antes de instalar.</p>
+            <p>O app olha as peças do seu PC e só mostra o que você tem: NVIDIA, AMD ou Intel. Puxa o driver direto do fabricante e confere a assinatura antes de instalar.</p>
           </div>
         </div>
 
-      <div class="presa">
-        <div class="pontos" id="pontos"><button aria-label="Um clique"></button><button aria-label="Diagnóstico"></button><button aria-label="Teste de FPS"></button><button aria-label="Internet"></button><button aria-label="Overlay"></button><button aria-label="Drivers"></button></div>
+      <div class="presa" id="presa">
+        <div class="pontos" id="pontos"><button aria-label="Perfis"></button><button aria-label="Diagnóstico"></button><button aria-label="Modo jogo"></button><button aria-label="Teste de fps"></button><button aria-label="Config do fallen"></button><button aria-label="Overlay"></button><button aria-label="Drivers"></button></div>
         <div class="vitrine vidro" data-v="0">
-          <div class="rotulo"><b>Otimização</b><span>Perfil · Para o seu PC</span></div>
+          <div class="rotulo"><b>Otimização</b><span id="b-perfil">Escolha um perfil</span></div>
+          <div class="perfis">
+            <div class="perfil" id="p-pc"><i></i><div><b>Para o seu PC</b><small>recomendado · ajustes para as suas peças</small></div></div>
+            <div class="perfil" id="p-comp"><i></i><div><b>Competitivo</b><small>o mais enxuto · corta efeitos visuais</small></div></div>
+          </div>
           <div class="v-boost">
             <div class="anel-g">
               <svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="a" id="b-anel" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="157.6"/></svg>
@@ -673,12 +769,12 @@ footer a { color: var(--acento-claro); }
             </div>
             <ul class="etapas" id="b-etapas">
               <li><span class="e"></span>Ponto de restauração</li>
-              <li><span class="e"></span>Ajustes do Windows</li>
+              <li><span class="e"></span>Ajustes e Modo Jogo</li>
               <li><span class="e"></span>Limpeza de disco</li>
               <li><span class="e"></span>Apps de fábrica</li>
             </ul>
           </div>
-          <div class="aviso-fim" id="b-fim"><b>Boost concluído.</b><span>4 ajustes aplicados · 5,6 GB liberados</span></div>
+          <div class="aviso-fim" id="b-fim"><b>Boost concluído.</b><span id="b-fim-t">tudo volta com um clique</span></div>
         </div>
 
         <div class="vitrine vidro" data-v="1">
@@ -692,7 +788,21 @@ footer a { color: var(--acento-claro); }
           </ul>
         </div>
 
-        <div class="vitrine vidro" data-v="2">
+        <div class="vitrine vidro" data-v="2" id="v-jogo">
+          <div class="rotulo"><b>Modo Jogo</b><span>liga sozinho quando o jogo abre</span></div>
+          <div class="v-jogo">
+          <div class="mj-topo"><span class="jogo-ic">CS2</span><div><b id="mj-t">Aguardando um jogo</b><small id="mj-s">reconhece 30 jogos e as bibliotecas</small></div><span class="chip cinza" id="mj-chip">pronto</span></div>
+          <div class="mj-lista" id="mj-lista">
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Discord</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Navegador</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">OneDrive</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Atualizador de apps</span><em>normal</em></div>
+          </div>
+          <div class="mj-cpu"><span>Processador livre para o jogo</span><span class="trilho"><i id="mj-barra"></i></span><b id="mj-pct">30%</b></div>
+          </div>
+        </div>
+
+        <div class="vitrine vidro" data-v="3">
           <div class="rotulo"><b>Teste de FPS · CS2</b><span>mesmo mapa, mesmo PC</span></div>
           <div class="v-fps">
             <div class="placar">
@@ -712,22 +822,21 @@ footer a { color: var(--acento-claro); }
           </div>
         </div>
 
-        <div class="vitrine vidro" data-v="3">
-          <div class="rotulo"><b>Teste de velocidade</b><span>servidor em São Paulo</span></div>
-          <div class="v-net">
-            <div class="vel">
-              <svg viewBox="0 0 300 262" id="n-svg"></svg>
-              <div class="meio"><b id="n-num">0</b><span>Mbps</span><br><em id="n-fase">DOWNLOAD</em></div>
-            </div>
-            <div class="medidas">
-              <div><small>Download</small><b id="n-down">—</b></div>
-              <div><small>Upload</small><b id="n-up">—</b></div>
-              <div><small>Ping</small><b id="n-ping">—</b></div>
-            </div>
+        <div class="vitrine vidro" data-v="4">
+          <div class="rotulo"><b>Config do FalleN</b><span id="fl-resumo">pronta para aplicar</span></div>
+          <div class="v-fallen">
+            <div class="mira-caixa"><span class="mira-v" id="fl-mira"><i></i><i></i><i></i><i></i></span><span class="chip cinza" id="fl-chip">mira padrão</span></div>
+            <ul class="diag fl" id="fl-lista">
+              <li><i class="m vazio"></i><span>Sensibilidade</span><em id="fl-sens">mouse de 800 DPI</em></li>
+              <li><i class="m vazio"></i><span>Mira</span><em>a do FalleN</em></li>
+              <li><i class="m vazio"></i><span>Teclas e vídeo</span><em>iguais aos dele</em></li>
+              <li><i class="m vazio"></i><span>Placa NVIDIA</span><em>energia máx. · V-Sync off</em></li>
+            </ul>
           </div>
+          <div class="fl-rodape"><span>O original fica guardado</span><span class="chip cinza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg>Desfazer</span></div>
         </div>
 
-        <div class="vitrine vidro cheia" data-v="4">
+        <div class="vitrine vidro cheia" data-v="5">
           <div class="jogo">
             <img src="img/cs2-mirage.jpg" alt="Counter-Strike 2 no mapa Mirage, com o FPS do HM Boost no canto" width="1600" height="900" loading="lazy">
             <span class="radar" aria-hidden="true"><i class="eu"></i><i class="a1"></i><i class="a2"></i></span>
@@ -740,14 +849,12 @@ footer a { color: var(--acento-claro); }
           </div>
         </div>
 
-        <div class="vitrine vidro" data-v="5">
-          <div class="rotulo"><b>Drivers</b><span id="r-resumo">4 fabricantes · 1 atualização</span></div>
-          <ul class="drv">
-            <li id="r-video"><span class="ic nv" title="NVIDIA"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg></span><b>GeForce RTX 4060</b><span class="estado azul" id="r-video-e">Atualizar</span><small id="r-video-s">instalado 566.36 · novo 621.47</small><span class="progresso"><i id="r-video-p"></i></span></li>
-            <li><span class="ic amd" title="AMD"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg></span><b>Chipset AMD B550</b><span class="estado verde">em dia</span><small>8.11.26.148 · direto da AMD</small></li>
-            <li><span class="ic intel" title="Intel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.42 7.345v9.18h1.651v-9.18zM0 7.475v1.737h1.737V7.474zm9.78.352v6.053c0 .513.044.945.13 1.292.087.34.235.618.44.828.203.21.475.359.803.451.334.093.754.136 1.255.136h.216v-1.533c-.24 0-.445-.012-.593-.037a.672.672 0 0 1-.39-.173.693.693 0 0 1-.173-.377 4.002 4.002 0 0 1-.037-.606v-2.182h1.193v-1.416h-1.193V7.827zm-3.505 2.312c-.396 0-.76.08-1.082.241-.327.161-.6.384-.822.668l-.087.117v-.902H2.658v6.256h1.639v-3.214c.018-.588.16-1.02.433-1.299.29-.297.642-.445 1.044-.445.476 0 .841.149 1.082.433.235.284.359.686.359 1.2v3.324h1.663V12.97c.006-.89-.229-1.595-.686-2.09-.458-.495-1.1-.742-1.917-.742zm10.065.006a3.252 3.252 0 0 0-2.306.946c-.29.29-.525.637-.692 1.033a3.145 3.145 0 0 0-.254 1.273c0 .452.08.878.241 1.274.161.395.39.742.674 1.032.284.29.637.526 1.045.693.408.173.86.26 1.342.26 1.397 0 2.262-.637 2.782-1.23l-1.187-.904c-.248.297-.841.699-1.583.699-.464 0-.847-.105-1.138-.321a1.588 1.588 0 0 1-.593-.872l-.019-.056h4.915v-.587c0-.451-.08-.872-.235-1.267a3.393 3.393 0 0 0-.661-1.033 3.013 3.013 0 0 0-1.02-.692 3.345 3.345 0 0 0-1.311-.248zm-16.297.118v6.256h1.651v-6.256zm16.278 1.286c1.132 0 1.664.797 1.664 1.255l-3.32.006c0-.458.525-1.255 1.656-1.261zm7.073 3.814a.606.606 0 0 0-.606.606.606.606 0 0 0 .606.606.606.606 0 0 0 .606-.606.606.606 0 0 0-.606-.606zm-.008.105a.5.5 0 0 1 .002 0 .5.5 0 0 1 .5.501.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .498-.5zm-.233.155v.699h.13v-.285h.093l.173.285h.136l-.18-.297a.191.191 0 0 0 .118-.056c.03-.03.05-.074.05-.136 0-.068-.02-.117-.063-.154-.037-.038-.105-.056-.185-.056zm.13.099h.154c.019 0 .037.006.056.012a.064.064 0 0 1 .037.031c.013.013.012.031.012.056a.124.124 0 0 1-.012.055.164.164 0 0 1-.037.031c-.019.006-.037.013-.056.013h-.154Z"/></svg></span><b>Peças Intel</b><span class="estado verde">em dia</span><small>pelo assistente oficial da Intel</small></li>
-            <li><span class="ic bios" title="BIOS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></svg></span><b>BIOS da placa-mãe</b><span class="estado cinza">só leitura</span><small>o app mostra, não mexe</small></li>
-          </ul>
+        <div class="vitrine vidro" data-v="6">
+          <div class="rotulo"><b>Drivers</b><span id="r-resumo">olhando as peças…</span></div>
+          <div class="pc-pecas" id="r-pecas"></div>
+          <ul class="drv" id="r-lista"></ul>
+          <p class="drv-nota" id="r-nota"></p>
+          <template id="r-logos"><span class="ic nv" data-m="nv"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg></span><span class="ic amd" data-m="amd"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg></span><span class="ic intel" data-m="intel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.42 7.345v9.18h1.651v-9.18zM0 7.475v1.737h1.737V7.474zm9.78.352v6.053c0 .513.044.945.13 1.292.087.34.235.618.44.828.203.21.475.359.803.451.334.093.754.136 1.255.136h.216v-1.533c-.24 0-.445-.012-.593-.037a.672.672 0 0 1-.39-.173.693.693 0 0 1-.173-.377 4.002 4.002 0 0 1-.037-.606v-2.182h1.193v-1.416h-1.193V7.827zm-3.505 2.312c-.396 0-.76.08-1.082.241-.327.161-.6.384-.822.668l-.087.117v-.902H2.658v6.256h1.639v-3.214c.018-.588.16-1.02.433-1.299.29-.297.642-.445 1.044-.445.476 0 .841.149 1.082.433.235.284.359.686.359 1.2v3.324h1.663V12.97c.006-.89-.229-1.595-.686-2.09-.458-.495-1.1-.742-1.917-.742zm10.065.006a3.252 3.252 0 0 0-2.306.946c-.29.29-.525.637-.692 1.033a3.145 3.145 0 0 0-.254 1.273c0 .452.08.878.241 1.274.161.395.39.742.674 1.032.284.29.637.526 1.045.693.408.173.86.26 1.342.26 1.397 0 2.262-.637 2.782-1.23l-1.187-.904c-.248.297-.841.699-1.583.699-.464 0-.847-.105-1.138-.321a1.588 1.588 0 0 1-.593-.872l-.019-.056h4.915v-.587c0-.451-.08-.872-.235-1.267a3.393 3.393 0 0 0-.661-1.033 3.013 3.013 0 0 0-1.02-.692 3.345 3.345 0 0 0-1.311-.248zm-16.297.118v6.256h1.651v-6.256zm16.278 1.286c1.132 0 1.664.797 1.664 1.255l-3.32.006c0-.458.525-1.255 1.656-1.261zm7.073 3.814a.606.606 0 0 0-.606.606.606.606 0 0 0 .606.606.606.606 0 0 0 .606-.606.606.606 0 0 0-.606-.606zm-.008.105a.5.5 0 0 1 .002 0 .5.5 0 0 1 .5.501.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .498-.5zm-.233.155v.699h.13v-.285h.093l.173.285h.136l-.18-.297a.191.191 0 0 0 .118-.056c.03-.03.05-.074.05-.136 0-.068-.02-.117-.063-.154-.037-.038-.105-.056-.185-.056zm.13.099h.154c.019 0 .037.006.056.012a.064.064 0 0 1 .037.031c.013.013.012.031.012.056a.124.124 0 0 1-.012.055.164.164 0 0 1-.037.031c-.019.006-.037.013-.056.013h-.154Z"/></svg></span><span class="ic bios" data-m="bios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></svg></span></template>
         </div>
       </div>
     </div>
@@ -760,25 +867,20 @@ footer a { color: var(--acento-claro); }
       <p>Sem precisar entender de Windows, e sem promessa de FPS em dobro: o ganho de verdade vem de configurar certo.</p>
     </div>
     <div class="bento">
-      <article class="bloco vidro surge b-jogo" id="k-jogo">
-        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a3 3 0 0 1-5.2 1.4L14 16h-4l-1.9 2.4A3 3 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zM7 10v4M5 12h4"/></svg></div><h3>Modo Jogo</h3><p>Quando o jogo abre, o resto espera: os programas de fundo vão para prioridade baixa. Quando o jogo fecha, tudo volta como estava.</p></div>
+      <article class="bloco vidro surge b-grande" id="k-net">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div><h3>Teste de internet</h3><p>Download, upload e ping medidos como nos testes de internet, e quanto o ping sobe quando a rede está cheia.</p></div>
         <div class="vivo" aria-hidden="true">
-          <div class="mj-topo"><span class="jogo-ic">CS2</span><div><b id="mj-t">Aguardando um jogo</b><small id="mj-s">reconhece 30 jogos e as bibliotecas</small></div><span class="chip cinza" id="mj-chip">pronto</span></div>
-          <div class="mj-lista" id="mj-lista">
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Discord</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Navegador</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">OneDrive</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Atualizador de apps</span><em>normal</em></div>
+          <div class="v-net">
+            <div class="vel">
+              <svg viewBox="0 0 300 262" id="n-svg"></svg>
+              <div class="meio"><b id="n-num">0</b><span>Mbps</span><br><em id="n-fase">DOWNLOAD</em></div>
+            </div>
+            <div class="medidas">
+              <div><small>Download</small><b id="n-down">—</b></div>
+              <div><small>Upload</small><b id="n-up">—</b></div>
+              <div><small>Ping</small><b id="n-ping">—</b></div>
+            </div>
           </div>
-          <div class="mj-cpu"><span>Processador livre para o jogo</span><span class="barra"><i id="mj-barra"></i></span><b id="mj-pct">30%</b></div>
-        </div>
-      </article>
-
-      <article class="bloco vidro surge" id="k-fallen">
-        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Config do FalleN</h3><p>Teclas, mira e vídeo do pro no CS2.</p></div>
-        <div class="vivo" aria-hidden="true">
-          <div class="mira-caixa"><span class="mira-v" id="fl-mira"><i></i><i></i><i></i><i></i></span></div>
-          <div class="mira-dados"><span class="chip azul" id="fl-chip">mira do pro</span><span class="chip cinza">4:3 esticado</span></div>
         </div>
       </article>
 
@@ -787,6 +889,15 @@ footer a { color: var(--acento-claro); }
         <div class="vivo" aria-hidden="true">
           <div class="linha-v"><span class="nome">Teclas de aderência</span><span class="chave on" id="vt-chave"></span></div>
           <div class="volta-btn" id="vt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg><span id="vt-txt">Desfazer</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-timer">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><h3>Timer Resolution</h3><p>Mede o relógio do Windows e deixa ele fino durante o jogo, se você quiser.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="tm-num"><b id="tm-ms">15,6</b><span>ms</span></div>
+          <div class="tm-tiques" id="tm-tiques"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tm-leg"><span>uma pausa de 1 ms dura</span><span class="chip cinza" id="tm-chip">grosso</span></div>
         </div>
       </article>
 
@@ -1005,23 +1116,32 @@ const suave = (p) => 1 - Math.pow(1 - p, 3);
 
 /* ───────── cenas da história ───────── */
 const cenas = [];
+let internet;
 
-// 1. otimizar
-cenas[0] = laco(async (ok) => {
-  const anel = $("b-anel"), pct = $("b-pct"), sub = $("b-sub"), fim = $("b-fim"), etapas = [...$("b-etapas").children];
-  const C = 276.5, por = (v) => { anel.style.strokeDashoffset = C * (1 - v / 100); pct.textContent = Math.round(v) + "%"; };
-  etapas.forEach((li) => li.className = ""); fim.classList.remove("on"); sub.textContent = "otimizado"; por(43);
-  await espera(900, ok);
-  let v = 43;
-  for (const li of etapas) {
-    li.className = "indo";
-    const de = v, ate = v + 57 / etapas.length;
-    await animar(950, (q) => por(de + (ate - de) * suave(q)), ok);
-    v = ate; li.className = "feita";
-  }
-  sub.textContent = "tudo aplicado"; fim.classList.add("on");
-  await espera(3200, ok);
-});
+// 1. perfis: escolhe um e o boost roda
+{
+  let vez = 0;
+  const NOMES = ["Para o seu PC", "Competitivo"];
+  cenas[0] = laco(async (ok) => {
+    const anel = $("b-anel"), pct = $("b-pct"), sub = $("b-sub"), fim = $("b-fim"), fimT = $("b-fim-t"), rot = $("b-perfil"), etapas = [...$("b-etapas").children];
+    const perfis = [$("p-pc"), $("p-comp")], k = vez++ % 2;
+    const C = 276.5, por = (v) => { anel.style.strokeDashoffset = C * (1 - v / 100); pct.textContent = Math.round(v) + "%"; };
+    perfis.forEach((x) => x.classList.remove("on", "aperta")); etapas.forEach((li) => li.className = ""); fim.classList.remove("on"); sub.textContent = "otimizado"; rot.textContent = "Escolha um perfil"; por(43);
+    await espera(1000, ok);
+    perfis[k].classList.add("aperta"); await espera(170, ok); perfis[k].classList.remove("aperta"); perfis[k].classList.add("on");
+    rot.textContent = "Perfil · " + NOMES[k];
+    await espera(450, ok);
+    let v = 43;
+    for (const li of etapas) {
+      li.className = "indo";
+      const de = v, ate = v + 57 / etapas.length;
+      await animar(850, (q) => por(de + (ate - de) * suave(q)), ok);
+      v = ate; li.className = "feita";
+    }
+    sub.textContent = "tudo aplicado"; fimT.textContent = `perfil ${NOMES[k]} · tudo volta com um clique`; fim.classList.add("on");
+    await espera(3200, ok);
+  });
+}
 
 // 2. diagnóstico: bola em 60 Hz (aos trancos) e depois em 144 Hz (lisa)
 cenas[1] = laco(async (ok) => {
@@ -1052,13 +1172,33 @@ cenas[1] = laco(async (ok) => {
   } finally { rodando = false; }
 });
 
-// 3. teste de FPS
+// 3. Modo Jogo: o jogo abre, o resto vai para prioridade baixa
+cenas[2] = laco(async (ok) => {
+  const card = $("v-jogo"), t = $("mj-t"), sub = $("mj-s"), chip = $("mj-chip"), barra = $("mj-barra"), pct = $("mj-pct");
+  const linhas = [...$("mj-lista").children];
+  const por = (v) => { barra.style.width = v + "%"; pct.textContent = v + "%"; };
+  card.classList.remove("jogando"); t.textContent = "Aguardando um jogo"; sub.textContent = "reconhece 30 jogos e as bibliotecas"; chip.className = "chip cinza"; chip.textContent = "pronto";
+  linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
+  await espera(2200, ok);
+  card.classList.add("jogando"); t.textContent = "Counter-Strike 2 abriu"; sub.textContent = "Modo Jogo ligado"; chip.className = "chip verde"; chip.textContent = "jogando";
+  for (let i = 0; i < linhas.length; i++) {
+    await espera(550, ok);
+    linhas[i].classList.add("baixa"); linhas[i].querySelector("em").textContent = "prioridade baixa";
+    por([42, 55, 63, 71][i]);
+  }
+  await espera(4200, ok);
+  t.textContent = "O jogo fechou"; sub.textContent = "tudo voltou como estava"; chip.className = "chip cinza"; chip.textContent = "pronto"; card.classList.remove("jogando");
+  linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
+  await espera(2400, ok);
+});
+
+// 4. teste de FPS
 {
   const pontos = (base, amp, n, semente) => { const r = []; let s = semente; for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; r.push(base + (s / 233280 - 0.5) * amp + Math.sin(i / 3) * amp * 0.25); } return r; };
   const A = pontos(281, 26, 40, 7), D = pontos(306, 24, 40, 19);
   const y = (v) => 200 - (v - 230) / (340 - 230) * 200;
   const caminho = (arr, ate) => { const n = Math.max(2, Math.round(arr.length * ate)); return arr.slice(0, n).map((v, i) => `${i ? "L" : "M"}${(i / (arr.length - 1) * 500).toFixed(1)} ${y(v).toFixed(1)}`).join(" "); };
-  cenas[2] = laco(async (ok) => {
+  cenas[3] = laco(async (ok) => {
     const l1 = $("f-l1"), l2 = $("f-l2"), area = $("f-area"), antes = $("f-antes"), depois = $("f-depois"), ganho = $("f-ganho");
     l1.setAttribute("d", ""); l2.setAttribute("d", ""); area.setAttribute("d", ""); antes.textContent = "0"; depois.textContent = "0"; ganho.textContent = "+0%";
     await espera(400, ok);
@@ -1074,7 +1214,98 @@ cenas[1] = laco(async (ok) => {
   });
 }
 
-// 4. internet: velocímetro com a mesma escala do app
+// 5. Config do FalleN: a lista vai sendo aplicada e a mira muda
+cenas[4] = laco(async (ok) => {
+  const m = $("fl-mira"), chip = $("fl-chip"), resumo = $("fl-resumo"), sens = $("fl-sens"), itens = [...$("fl-lista").children];
+  const mira = (g, l) => { m.style.setProperty("--g", g); m.style.setProperty("--l", l); };
+  mira("5px", "12px"); chip.className = "chip cinza"; chip.textContent = "mira padrão"; resumo.textContent = "pronta para aplicar"; sens.textContent = "mouse de 800 DPI";
+  itens.forEach((li) => { const x = li.querySelector(".m"); x.className = "m vazio"; x.textContent = ""; });
+  await espera(1300, ok);
+  resumo.textContent = "aplicando…";
+  for (let i = 0; i < itens.length; i++) {
+    const x = itens[i].querySelector(".m");
+    x.className = "m indo";
+    await espera(650, ok);
+    x.className = "m ok"; x.textContent = "✓";
+    if (i === 0) sens.textContent = "1,1 · giro do FalleN";
+    if (i === 1) { mira("2px", "7px"); chip.className = "chip azul"; chip.textContent = "mira do FalleN"; }
+  }
+  resumo.textContent = "aplicada ✓";
+  await espera(3800, ok);
+});
+
+// 6. overlay
+cenas[5] = laco(async (ok) => {
+  const f = $("o-fps"), seta = $("o-seta"), pil = $("o-pilula"), foco = $("o-foco");
+  seta.classList.remove("on"); pil.classList.remove("on"); foco.classList.remove("on");
+  await espera(700, ok);
+  pil.classList.add("on");
+  for (let i = 0; i < 70; i++) {
+    f.textContent = Math.round(294 + Math.random() * 22);
+    if (i === 4) { foco.classList.remove("on"); void foco.offsetWidth; foco.classList.add("on"); }
+    if (i === 8) seta.classList.add("on");
+    if (i === 44) seta.classList.remove("on");
+    await espera(150, ok);
+  }
+});
+
+// 7. drivers: o app olha as peças e só mostra o que este PC tem
+{
+  const PCS = [
+    { pecas: ["RTX 4060", "Ryzen 5 5500", "Placa B550M"], nota: "Este PC não tem peça Intel, então a Intel nem aparece.", linhas: [
+      { m: "nv", b: "GeForce RTX 4060", s: "instalado 566.36 · novo 621.47", e: ["azul", "Atualizar"], de: "NVIDIA", fim: "621.47 · direto da NVIDIA" },
+      { m: "amd", b: "Chipset AMD B550", s: "8.11.26.148 · direto da AMD", e: ["verde", "em dia"] },
+      { m: "bios", b: "BIOS da placa-mãe", s: "o app mostra, não mexe", e: ["cinza", "só leitura"] },
+    ] },
+    { pecas: ["Core i5-12400F", "RX 7600", "Placa B660M"], nota: "Este PC não tem placa NVIDIA, então a NVIDIA nem aparece.", linhas: [
+      { m: "amd", b: "Radeon RX 7600", s: "instalado 25.9.1 · novo 25.11.1", e: ["azul", "Atualizar"], de: "AMD", fim: "25.11.1 · direto da AMD" },
+      { m: "intel", b: "Peças Intel", s: "pelo assistente oficial da Intel", e: ["cinza", "assistente"] },
+      { m: "bios", b: "BIOS da placa-mãe", s: "o app mostra, não mexe", e: ["cinza", "só leitura"] },
+    ] },
+  ];
+  const logos = {};
+  $("r-logos").content.querySelectorAll("[data-m]").forEach((e) => { logos[e.dataset.m] = e; });
+  const linhaDe = (l) => {
+    const li = document.createElement("li");
+    li.append(logos[l.m].cloneNode(true));
+    li.insertAdjacentHTML("beforeend", `<b></b><span class="estado ${l.e[0]}">${l.e[1]}</span><small></small><span class="progresso"><i></i></span>`);
+    li.querySelector("b").textContent = l.b; li.querySelector("small").textContent = l.s;
+    return li;
+  };
+  const chip = (t, cls = "peca") => { const c = document.createElement("span"); c.className = cls; c.textContent = t; return c; };
+  let vez = 0;
+  cenas[6] = laco(async (ok) => {
+    const pc = PCS[vez++ % PCS.length], pecas = $("r-pecas"), lista = $("r-lista"), resumo = $("r-resumo");
+    const nota = $("r-nota");
+    lista.classList.remove("sai"); lista.replaceChildren(); resumo.textContent = "olhando as peças…"; nota.classList.remove("on");
+    const rot = chip("Este PC:", "olhando"); pecas.replaceChildren(rot);
+    await espera(700, ok);
+    for (const nome of pc.pecas) { pecas.append(chip(nome)); await espera(380, ok); }
+    rot.className = "";
+    resumo.textContent = `${pc.linhas.length} drivers para conferir`;
+    const lis = [];
+    for (const l of pc.linhas) { const li = linhaDe(l); lista.append(li); lis.push(li); await espera(320, ok); }
+    resumo.textContent = "1 atualização"; nota.textContent = pc.nota; nota.classList.add("on");
+    await espera(1500, ok);
+    const l = pc.linhas[0], li = lis[0], e = li.querySelector(".estado"), sm = li.querySelector("small"), pr = li.querySelector(".progresso i");
+    e.className = "estado cinza"; e.textContent = "baixando…"; li.classList.add("baixando");
+    await animar(2000, (q) => { pr.style.width = (q * 100) + "%"; sm.textContent = `direto da ${l.de} · ${Math.round(q * 100)}%`; }, ok);
+    sm.textContent = `assinatura da ${l.de} conferida ✓`; e.textContent = "instalando…";
+    await espera(1200, ok);
+    li.classList.remove("baixando"); e.className = "estado verde"; e.textContent = "em dia"; sm.textContent = l.fim; resumo.textContent = "tudo em dia";
+    await espera(3400, ok);
+    lista.classList.add("sai"); nota.classList.remove("on");
+    await espera(420, ok);
+  });
+  if (calmo) {
+    const pc = PCS[0];
+    $("r-pecas").replaceChildren(chip("Este PC:", ""), ...pc.pecas.map((t) => chip(t)));
+    $("r-lista").replaceChildren(...pc.linhas.map((l, i) => { const li = linhaDe(i ? l : { ...l, s: l.fim, e: ["verde", "em dia"] }); return li; }));
+    $("r-resumo").textContent = "tudo em dia"; $("r-nota").textContent = pc.nota; $("r-nota").classList.add("on");
+  }
+}
+
+// internet (cartão grande dos recursos): velocímetro com a mesma escala do app
 {
   const svg = $("n-svg"), NS = "http://www.w3.org/2000/svg";
   const MARCAS = [0, 5, 10, 50, 100, 250, 500, 1000], C = 150, R = 122, INICIO = 135, VAR = 270;
@@ -1094,7 +1325,7 @@ cenas[1] = laco(async (ok) => {
     $("n-num").textContent = v >= 100 ? fmt(v) : v.toFixed(1).replace(".", ",");
   };
   por(0);
-  cenas[3] = laco(async (ok) => {
+  internet = laco(async (ok) => {
     const fase = $("n-fase"), down = $("n-down"), up = $("n-up"), ping = $("n-ping");
     down.textContent = up.textContent = ping.textContent = "—"; por(0); fase.textContent = "PING";
     await espera(700, ok); ping.innerHTML = "9<span>ms</span>";
@@ -1111,40 +1342,13 @@ cenas[1] = laco(async (ok) => {
   });
 }
 
-// 5. overlay
-cenas[4] = laco(async (ok) => {
-  const f = $("o-fps"), seta = $("o-seta"), pil = $("o-pilula"), foco = $("o-foco");
-  seta.classList.remove("on"); pil.classList.remove("on"); foco.classList.remove("on");
-  await espera(700, ok);
-  pil.classList.add("on");
-  for (let i = 0; i < 70; i++) {
-    f.textContent = Math.round(294 + Math.random() * 22);
-    if (i === 4) { foco.classList.remove("on"); void foco.offsetWidth; foco.classList.add("on"); }
-    if (i === 8) seta.classList.add("on");
-    if (i === 44) seta.classList.remove("on");
-    await espera(150, ok);
-  }
-});
-
-// 6. drivers
-cenas[5] = laco(async (ok) => {
-  const li = $("r-video"), e = $("r-video-e"), s = $("r-video-s"), p = $("r-video-p"), resumo = $("r-resumo");
-  li.classList.remove("baixando"); e.className = "estado azul"; e.textContent = "Atualizar"; s.textContent = "instalado 566.36 · novo 621.47"; p.style.width = "0%"; resumo.textContent = "4 fabricantes · 1 atualização";
-  await espera(2000, ok);
-  e.className = "estado cinza"; e.textContent = "baixando…"; li.classList.add("baixando");
-  await animar(2200, (q) => { p.style.width = (q * 100) + "%"; s.textContent = `direto da NVIDIA · ${Math.round(q * 100)}%`; }, ok);
-  s.textContent = "assinatura da NVIDIA conferida ✓"; e.textContent = "instalando…";
-  await espera(1300, ok);
-  li.classList.remove("baixando"); e.className = "estado verde"; e.textContent = "em dia"; s.textContent = "621.47 · direto da NVIDIA"; resumo.textContent = "4 fabricantes · tudo em dia";
-  await espera(3600, ok);
-});
-
-/* ───────── rolagem: o capítulo que passa pelo meio da tela escolhe a vitrine ───────── */
+/* ───────── rolagem: a vitrine acompanha o texto que passa pelo meio da tela ───────── */
 {
   const caps = [...document.querySelectorAll(".capitulo")];
   const vits = [...document.querySelectorAll(".vitrine")];
-  const pts = [...$("pontos").children];
-  const historia = $("historia"), lista = $("capitulos"), linha = $("linha"), janela = $("janela"), revela = $("revela");
+  const pontos = $("pontos"), pts = [...pontos.children];
+  const historia = $("historia"), lista = $("capitulos"), linha = $("linha"), janela = $("janela"), revela = $("revela"), presa = $("presa"), prog = $("prog");
+  const hTexto = document.querySelector(".heroi-texto"), hLado = document.querySelector(".heroi-lado");
   let atual = -1, naTela = false;
   const ativar = (i) => {
     if (i === atual) return;
@@ -1155,12 +1359,6 @@ cenas[5] = laco(async (ok) => {
     pts.forEach((b, j) => b.classList.toggle("on", j === i));
     if (!calmo && naTela) cenas[i].ligar();
   };
-  const celular = matchMedia("(max-width: 860px)").matches;
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) ativar(+e.target.dataset.cena);
-  }, { rootMargin: celular ? "-62% 0px -30% 0px" : "-48% 0px -48% 0px" });
-  caps.forEach((c) => io.observe(c));
-  ativar(0);
   // Fora da tela, a cena não anima.
   new IntersectionObserver(([e]) => {
     naTela = e.isIntersecting;
@@ -1169,29 +1367,61 @@ cenas[5] = laco(async (ok) => {
   }, { threshold: 0 }).observe(historia);
   // As bolinhas levam o capítulo escolhido para o meio da tela.
   pts.forEach((b, j) => b.addEventListener("click", () => caps[j].scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" })));
+  if (!calmo) presa.classList.add("rola");
 
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const liso = (t) => t * t * (3 - 2 * t);
+  const visivel = vits.map(() => true);
   let pedido = false;
   const quadro = () => {
     pedido = false;
-    const vh = innerHeight;
-    if (!calmo) {
-      // janela do app: chega deitada e fica reta conforme sobe
-      const rr = revela.getBoundingClientRect();
-      const q = suave(Math.min(1, Math.max(0, (vh - rr.top) / (vh * 0.75))));
-      janela.style.setProperty("--rx", (24 * (1 - q)).toFixed(2) + "deg");
-      janela.style.setProperty("--sc", (0.88 + 0.12 * q).toFixed(4));
-      revela.style.setProperty("--luz", (0.25 + 0.55 * q).toFixed(3));
+    // primeiro só leituras (medir tudo de uma vez evita o navegador recalcular a página no meio)
+    const vh = innerHeight, y = scrollY, cel = innerWidth <= 860;
+    const total = document.documentElement.scrollHeight - vh;
+    const rr = revela.getBoundingClientRect(), rl = lista.getBoundingClientRect();
+    const ref = vh * (cel ? 0.66 : 0.5);
+    const anc = caps.map((c) => { const r = c.getBoundingClientRect(); return cel ? r.top + 110 : r.top + r.height / 2; });
+    // F = em que ponto da história a página está; a troca acontece no trecho entre um capítulo e o outro
+    let F = 0;
+    if (ref >= anc[anc.length - 1]) F = anc.length - 1;
+    else for (let i = 0; i < anc.length - 1; i++) if (ref < anc[i + 1]) { F = ref > anc[i] ? i + liso(lim(((ref - anc[i]) / (anc[i + 1] - anc[i]) - 0.3) / 0.4)) : i; break; }
+
+    // depois só escritas
+    prog.style.transform = `scaleX(${total > 0 ? lim(y / total).toFixed(4) : 0})`;
+    linha.style.setProperty("--cheio", lim(vh / 2 - rl.top, 0, rl.height).toFixed(0) + "px");
+    pontos.style.opacity = lim((rl.bottom - vh * 0.3) / (vh * 0.2)).toFixed(3);
+    ativar(Math.round(F));
+    if (calmo) return;
+    if (y < vh * 1.3) {
+      const q = lim(y / vh);
+      hTexto.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0)`;
+      hTexto.style.opacity = lim(1 - y / (vh * 0.7)).toFixed(3);
+      hLado.style.transform = `translate3d(0, ${(y * -0.1).toFixed(1)}px, 0) scale(${(1 - q * 0.06).toFixed(4)})`;
+      hLado.style.opacity = lim(1 - y / (vh * 0.85)).toFixed(3);
     }
-    // linha do tempo: enche até o meio da tela
-    const r = lista.getBoundingClientRect();
-    linha.style.setProperty("--cheio", Math.min(r.height, Math.max(0, vh / 2 - r.top)).toFixed(0) + "px");
+    // janela do app: chega deitada e fica reta conforme sobe
+    const qj = suave(lim((vh - rr.top) / (vh * 0.75)));
+    janela.style.setProperty("--rx", (24 * (1 - qj)).toFixed(2) + "deg");
+    janela.style.setProperty("--sc", (0.88 + 0.12 * qj).toFixed(4));
+    revela.style.setProperty("--luz", (0.25 + 0.55 * qj).toFixed(3));
+    // vitrines: a de agora sai para cima e a próxima sobe junto com a rolagem
+    presa.style.setProperty("--f", F.toFixed(3));
+    vits.forEach((v, j) => {
+      const d = j - F, a = Math.abs(d);
+      if (a >= 0.999) { if (visivel[j]) { v.style.visibility = "hidden"; v.style.opacity = "0"; visivel[j] = false; } return; }
+      if (!visivel[j]) { v.style.visibility = "visible"; visivel[j] = true; }
+      v.style.opacity = lim(1 - a * 1.1).toFixed(3);
+      v.style.transform = a < 0.001 ? "none" : `perspective(1400px) translate3d(0, ${(d * 70).toFixed(1)}px, 0) rotateX(${(d * 9).toFixed(2)}deg) scale(${(1 - a * 0.08).toFixed(4)})`;
+    });
   };
   const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
   addEventListener("scroll", pedir, { passive: true });
   addEventListener("resize", pedir);
+  addEventListener("load", pedir);
   quadro();
   if (calmo) {
-    $("b-pct").textContent = "100%"; $("b-anel").style.strokeDashoffset = 0; [...$("b-etapas").children].forEach((l) => l.className = "feita"); $("b-fim").classList.add("on");
+    $("b-pct").textContent = "100%"; $("b-anel").style.strokeDashoffset = 0; $("p-pc").classList.add("on"); $("b-perfil").textContent = "Perfil · Para o seu PC";
+    [...$("b-etapas").children].forEach((l) => l.className = "feita"); $("b-fim").classList.add("on");
     $("d-hz").textContent = "144 Hz"; $("d-m").className = "m ok"; $("d-m").textContent = "✓"; $("d-em").textContent = "144 Hz"; $("d-btn").classList.add("some");
     $("f-antes").textContent = "281"; $("f-depois").textContent = "306"; $("f-ganho").textContent = "+8,9%";
   }
@@ -1200,28 +1430,16 @@ cenas[5] = laco(async (ok) => {
 /* ───────── recursos: cada cartão anima só enquanto aparece na tela ───────── */
 {
   const vivos = {
-    "k-jogo": laco(async (ok) => {
-      const card = $("k-jogo"), t = $("mj-t"), sub = $("mj-s"), chip = $("mj-chip"), barra = $("mj-barra"), pct = $("mj-pct");
-      const linhas = [...$("mj-lista").children];
-      const por = (v) => { barra.style.width = v + "%"; pct.textContent = v + "%"; };
-      card.classList.remove("jogando"); t.textContent = "Aguardando um jogo"; sub.textContent = "reconhece 30 jogos e as bibliotecas"; chip.className = "chip cinza"; chip.textContent = "pronto";
-      linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
-      await espera(2200, ok);
-      card.classList.add("jogando"); t.textContent = "Counter-Strike 2 abriu"; sub.textContent = "Modo Jogo ligado"; chip.className = "chip verde"; chip.textContent = "jogando";
-      for (let i = 0; i < linhas.length; i++) {
-        await espera(550, ok);
-        linhas[i].classList.add("baixa"); linhas[i].querySelector("em").textContent = "prioridade baixa";
-        por([42, 55, 63, 71][i]);
-      }
-      await espera(4200, ok);
-      t.textContent = "O jogo fechou"; sub.textContent = "tudo voltou como estava"; chip.className = "chip cinza"; chip.textContent = "pronto"; card.classList.remove("jogando");
-      linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
-      await espera(2400, ok);
-    }),
-    "k-fallen": laco(async (ok) => {
-      const m = $("fl-mira"), chip = $("fl-chip");
-      const miras = [["5px", "12px", "mira padrão"], ["2px", "7px", "mira do pro"]];
-      for (const [g, l, nome] of miras) { m.style.setProperty("--g", g); m.style.setProperty("--l", l); chip.textContent = nome; await espera(2200, ok); }
+    "k-net": internet,
+    "k-timer": laco(async (ok) => {
+      const num = $("tm-ms"), chip = $("tm-chip"), tq = [...$("tm-tiques").children];
+      const tocar = async (vezes, ms) => { for (let i = 0; i < vezes; i++) { tq.forEach((t, j) => t.classList.toggle("on", j === i % tq.length)); await espera(ms, ok); } };
+      num.textContent = "15,6"; chip.className = "chip cinza"; chip.textContent = "grosso";
+      await tocar(16, 160);
+      await animar(700, (q) => { num.textContent = (15.6 - 14.6 * suave(q)).toFixed(1).replace(".", ","); }, ok);
+      chip.className = "chip verde"; chip.textContent = "fino";
+      await tocar(64, 40);
+      tq.forEach((t) => t.classList.remove("on"));
     }),
     "k-volta": laco(async (ok) => {
       const ch = $("vt-chave"), btn = $("vt-btn"), txt = $("vt-txt");
@@ -1284,8 +1502,20 @@ cenas[5] = laco(async (ok) => {
   }
 }
 
-/* entrada suave ao rolar */
-const visto = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); visto.unobserve(e.target); } }), { threshold: 0.15 });
+/* animações de CSS param quando a parte sai da tela */
+{
+  const pausa = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("parado", !e.isIntersecting)));
+  [$("heroi"), document.querySelector(".faixa"), document.querySelector(".final")].forEach((el) => el && pausa.observe(el));
+}
+
+/* entrada suave ao rolar, um cartão depois do outro */
+document.querySelectorAll(".bento .bloco, .passos .passo, .duas .cartao").forEach((el) => { el.dataset.atraso = (([...el.parentElement.children].indexOf(el) % 4) * 80) + "ms"; });
+const visto = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  if (el.dataset.atraso) { el.style.transitionDelay = el.dataset.atraso; setTimeout(() => { el.style.transitionDelay = ""; }, 1400); }
+  el.classList.add("visto"); visto.unobserve(el);
+}), { threshold: 0.15 });
 document.querySelectorAll(".surge").forEach((el) => visto.observe(el));
 </script>
 </body>
