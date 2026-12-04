@@ -299,11 +299,17 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 
 /* cena 6: drivers */
 .drv { display: grid; gap: 10px; flex: 1; align-content: center; }
-.drv li { display: grid; grid-template-columns: 40px 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); }
-.drv .ic { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 800 11px/1 var(--fonte); }
-.drv .nv { background: rgba(118, 185, 0, 0.18); color: #8fd400; }
-.drv .amd { background: rgba(237, 28, 36, 0.16); color: #ff5a5f; }
+.drv li { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); }
+.drv .ic { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow .5s; }
+.drv .ic svg { width: 26px; height: 26px; }
+.drv .nv { background: #0e1206; color: #76b900; }
+.drv .amd { background: #0b0b0d; color: #fff; }
+.drv .amd svg { width: 34px; height: 34px; }
+.drv .intel { background: #0068b5; color: #fff; }
+.drv .intel svg { width: 32px; height: 32px; }
 .drv .bios { background: rgba(255, 255, 255, 0.08); color: var(--sutil); }
+.drv .bios svg { width: 22px; height: 22px; }
+.drv li.baixando .nv { box-shadow: inset 0 0 0 1px rgba(118, 185, 0, 0.6), 0 0 18px rgba(118, 185, 0, 0.35); }
 .drv b { font-weight: 600; font-size: 14.5px; grid-column: 2; grid-row: 1; }
 .drv small { color: var(--sutil); font-size: 12.5px; grid-column: 2; grid-row: 2; }
 .drv .estado { grid-row: 1 / 3; grid-column: 3; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; transition: background .3s, color .3s; }
@@ -493,8 +499,11 @@ footer a { color: var(--acento-claro); }
   .vel { max-width: 210px; }
   .vel .meio b { font-size: 32px; }
   .placar b { font-size: 22px; }
-  .drv li { padding: 11px 12px; grid-template-columns: 34px 1fr auto; }
-  .drv .ic { width: 34px; height: 34px; }
+  .drv { gap: 8px; }
+  .drv li { padding: 9px 12px; grid-template-columns: 36px 1fr auto; }
+  .drv .ic { width: 36px; height: 36px; border-radius: 11px; }
+  .drv .ic svg { width: 22px; height: 22px; }
+  .drv .amd svg, .drv .intel svg { width: 30px; height: 30px; }
   .pista { height: 64px; }
   .diag li { padding: 9px 12px; font-size: 13.5px; }
   .diag li:nth-child(4) { display: none; }
@@ -514,6 +523,10 @@ footer a { color: var(--acento-claro); }
   .jogo .radar { width: 26%; }
   .jogo .seta { max-width: 56%; text-align: right; top: 58px; font-size: 12px; }
   .drv .estado { font-size: 11.5px; padding: 5px 9px; }
+  .drv { gap: 7px; align-content: start; }
+  .drv li > * { min-width: 0; }
+  .drv b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drv small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .surge { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
@@ -645,7 +658,7 @@ footer a { color: var(--acento-claro); }
           <div class="capitulo" data-cena="5">
             <small><i>6</i>DRIVERS</small>
             <h3>Driver certo, direto do fabricante.</h3>
-            <p>Vídeo, chipset e BIOS conferidos na NVIDIA, na AMD e na Intel, com a assinatura checada antes de instalar.</p>
+            <p>O HM Boost reconhece as peças do seu PC e puxa o driver direto de cada fabricante: NVIDIA, AMD ou Intel, com a assinatura checada antes de instalar.</p>
           </div>
         </div>
 
@@ -728,11 +741,12 @@ footer a { color: var(--acento-claro); }
         </div>
 
         <div class="vitrine vidro" data-v="5">
-          <div class="rotulo"><b>Drivers</b><span id="r-resumo">1 atualização</span></div>
+          <div class="rotulo"><b>Drivers</b><span id="r-resumo">4 fabricantes · 1 atualização</span></div>
           <ul class="drv">
-            <li id="r-video"><span class="ic nv">NV</span><b>GeForce RTX 4060</b><span class="estado azul" id="r-video-e">Atualizar</span><small id="r-video-s">instalado 566.36 · novo 621.47</small><span class="progresso"><i id="r-video-p"></i></span></li>
-            <li><span class="ic amd">AMD</span><b>Chipset AMD B550</b><span class="estado verde">em dia</span><small>8.11.26.148 · direto da AMD</small></li>
-            <li><span class="ic bios">BIOS</span><b>BIOS da placa-mãe</b><span class="estado cinza">só leitura</span><small>o app mostra, não mexe</small></li>
+            <li id="r-video"><span class="ic nv" title="NVIDIA"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"/></svg></span><b>GeForce RTX 4060</b><span class="estado azul" id="r-video-e">Atualizar</span><small id="r-video-s">instalado 566.36 · novo 621.47</small><span class="progresso"><i id="r-video-p"></i></span></li>
+            <li><span class="ic amd" title="AMD"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.324 9.137l1.559 1.56h2.556v2.557L24 14.814V9.137zM2 9.52l-2 4.96h1.309l.37-.982H3.9l.408.982h1.338L3.432 9.52zm4.209 0v4.955h1.238v-3.092l1.338 1.562h.188l1.338-1.556v3.091h1.238V9.52H10.47l-1.592 1.845L7.287 9.52zm6.283 0v4.96h2.057c1.979 0 2.88-1.046 2.88-2.472 0-1.36-.937-2.488-2.747-2.488zm1.237.91h.792c1.17 0 1.63.711 1.63 1.57 0 .728-.372 1.572-1.616 1.572h-.806zm-10.985.273l.791 1.932H2.008zm17.137.307l-1.604 1.603v2.25h2.246l1.604-1.607h-2.246z"/></svg></span><b>Chipset AMD B550</b><span class="estado verde">em dia</span><small>8.11.26.148 · direto da AMD</small></li>
+            <li><span class="ic intel" title="Intel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.42 7.345v9.18h1.651v-9.18zM0 7.475v1.737h1.737V7.474zm9.78.352v6.053c0 .513.044.945.13 1.292.087.34.235.618.44.828.203.21.475.359.803.451.334.093.754.136 1.255.136h.216v-1.533c-.24 0-.445-.012-.593-.037a.672.672 0 0 1-.39-.173.693.693 0 0 1-.173-.377 4.002 4.002 0 0 1-.037-.606v-2.182h1.193v-1.416h-1.193V7.827zm-3.505 2.312c-.396 0-.76.08-1.082.241-.327.161-.6.384-.822.668l-.087.117v-.902H2.658v6.256h1.639v-3.214c.018-.588.16-1.02.433-1.299.29-.297.642-.445 1.044-.445.476 0 .841.149 1.082.433.235.284.359.686.359 1.2v3.324h1.663V12.97c.006-.89-.229-1.595-.686-2.09-.458-.495-1.1-.742-1.917-.742zm10.065.006a3.252 3.252 0 0 0-2.306.946c-.29.29-.525.637-.692 1.033a3.145 3.145 0 0 0-.254 1.273c0 .452.08.878.241 1.274.161.395.39.742.674 1.032.284.29.637.526 1.045.693.408.173.86.26 1.342.26 1.397 0 2.262-.637 2.782-1.23l-1.187-.904c-.248.297-.841.699-1.583.699-.464 0-.847-.105-1.138-.321a1.588 1.588 0 0 1-.593-.872l-.019-.056h4.915v-.587c0-.451-.08-.872-.235-1.267a3.393 3.393 0 0 0-.661-1.033 3.013 3.013 0 0 0-1.02-.692 3.345 3.345 0 0 0-1.311-.248zm-16.297.118v6.256h1.651v-6.256zm16.278 1.286c1.132 0 1.664.797 1.664 1.255l-3.32.006c0-.458.525-1.255 1.656-1.261zm7.073 3.814a.606.606 0 0 0-.606.606.606.606 0 0 0 .606.606.606.606 0 0 0 .606-.606.606.606 0 0 0-.606-.606zm-.008.105a.5.5 0 0 1 .002 0 .5.5 0 0 1 .5.501.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .498-.5zm-.233.155v.699h.13v-.285h.093l.173.285h.136l-.18-.297a.191.191 0 0 0 .118-.056c.03-.03.05-.074.05-.136 0-.068-.02-.117-.063-.154-.037-.038-.105-.056-.185-.056zm.13.099h.154c.019 0 .037.006.056.012a.064.064 0 0 1 .037.031c.013.013.012.031.012.056a.124.124 0 0 1-.012.055.164.164 0 0 1-.037.031c-.019.006-.037.013-.056.013h-.154Z"/></svg></span><b>Peças Intel</b><span class="estado verde">em dia</span><small>pelo assistente oficial da Intel</small></li>
+            <li><span class="ic bios" title="BIOS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></svg></span><b>BIOS da placa-mãe</b><span class="estado cinza">só leitura</span><small>o app mostra, não mexe</small></li>
           </ul>
         </div>
       </div>
@@ -908,7 +922,7 @@ footer a { color: var(--acento-claro); }
 <footer class="miolo">
   <p>HM Boost · otimizador de Windows para jogos</p>
   <p>As cenas desta página mostram o app com dados de exemplo. O resultado de FPS foi medido no PC de quem fez o app (Ryzen 5 5500, RTX 4060, 32 GB); cada PC é diferente.</p>
-  <p>Config do FalleN usa as configurações que ele divulga publicamente. O HM Boost não tem ligação com o jogador nem com a Valve.</p>
+  <p>Config do FalleN usa as configurações que ele divulga publicamente. O HM Boost não tem ligação com o jogador, com a Valve, com a NVIDIA nem com a AMD e a Intel; as logos aparecem só para mostrar de quem o app baixa os drivers.</p>
   <p>Imagem do Counter-Strike 2 na cena do overlay: divulgação da Valve, da página do jogo na Steam. Counter-Strike é marca da Valve Corporation.</p>
   <p><a href="https://github.com/lojapromax00-arch/hm-boost-download/releases">Todas as versões</a></p>
 </footer>
@@ -1115,13 +1129,13 @@ cenas[4] = laco(async (ok) => {
 // 6. drivers
 cenas[5] = laco(async (ok) => {
   const li = $("r-video"), e = $("r-video-e"), s = $("r-video-s"), p = $("r-video-p"), resumo = $("r-resumo");
-  li.classList.remove("baixando"); e.className = "estado azul"; e.textContent = "Atualizar"; s.textContent = "instalado 566.36 · novo 621.47"; p.style.width = "0%"; resumo.textContent = "1 atualização";
+  li.classList.remove("baixando"); e.className = "estado azul"; e.textContent = "Atualizar"; s.textContent = "instalado 566.36 · novo 621.47"; p.style.width = "0%"; resumo.textContent = "4 fabricantes · 1 atualização";
   await espera(2000, ok);
   e.className = "estado cinza"; e.textContent = "baixando…"; li.classList.add("baixando");
   await animar(2200, (q) => { p.style.width = (q * 100) + "%"; s.textContent = `direto da NVIDIA · ${Math.round(q * 100)}%`; }, ok);
   s.textContent = "assinatura da NVIDIA conferida ✓"; e.textContent = "instalando…";
   await espera(1300, ok);
-  li.classList.remove("baixando"); e.className = "estado verde"; e.textContent = "em dia"; s.textContent = "621.47 · direto da NVIDIA"; resumo.textContent = "tudo em dia";
+  li.classList.remove("baixando"); e.className = "estado verde"; e.textContent = "em dia"; s.textContent = "621.47 · direto da NVIDIA"; resumo.textContent = "4 fabricantes · tudo em dia";
   await espera(3600, ok);
 });
 
