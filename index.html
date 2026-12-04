@@ -158,28 +158,31 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .titulo-sec h2 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -0.04em; line-height: 1.05; margin-top: 10px; }
 .titulo-sec p { color: var(--sutil); margin-top: 14px; font-size: 18px; }
 
-/* ───────── história: um palco preso na tela; rolar troca texto e cena juntos ───────── */
+/* ───────── história: o texto desce, a vitrine fica presa e troca no meio da tela ───────── */
 #como { padding-top: 110px; }
-.trilha { position: relative; height: calc(100vh + 6 * 72vh); }
-.palco { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding-top: 70px; }
-.lado { position: relative; }
-.segmentos { display: flex; gap: 6px; margin-bottom: 30px; max-width: 440px; }
-.segmentos button { flex: 1; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
-.segmentos button i { display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-.segmentos button i::after { content: ""; display: block; height: 100%; background: var(--acento-claro); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); border-radius: 4px; }
-.segmentos button:hover i { background: rgba(255, 255, 255, 0.24); }
-.capitulos { display: grid; }
-.capitulo { grid-area: 1 / 1; opacity: 0; transform: translateY(26px); transition: opacity .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
-.capitulo.ativo { opacity: 1; transform: none; pointer-events: auto; transition-delay: .08s; }
-.capitulo.antes { transform: translateY(-26px); }
-.capitulo small { color: var(--acento-claro); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; }
-.capitulo small i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 132, 255, 0.18); font-size: 12.5px; }
-.capitulo h3 { font-size: clamp(28px, 3.2vw, 42px); letter-spacing: -0.035em; line-height: 1.08; margin-top: 12px; text-wrap: balance; }
-.capitulo p { color: var(--sutil); font-size: 17.5px; margin-top: 14px; max-width: 440px; }
-.presa { position: relative; height: 470px; }
-.vitrine { position: absolute; inset: 0; border-radius: 30px; padding: 26px; overflow: hidden; opacity: 0; transform: scale(0.94) translateY(30px); transition: opacity .5s ease, transform .8s cubic-bezier(.2, .8, .2, 1); pointer-events: none; display: flex; flex-direction: column; }
-.vitrine.antes { transform: scale(0.94) translateY(-30px); }
-.vitrine.ativa { opacity: 1; transform: none; }
+.historia { display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: start; }
+.capitulos { position: relative; padding: 14vh 0 34vh 66px; }
+/* linha do tempo: enche até o meio da tela, com um brilho na ponta */
+.linha { position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); }
+.linha i { position: absolute; left: 0; top: 0; width: 100%; height: var(--cheio, 0px); border-radius: 2px; background: linear-gradient(180deg, rgba(100, 210, 255, 0), var(--acento-claro) 40%, var(--acento)); }
+.linha i::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c9ecff; box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25), 0 0 22px 6px rgba(10, 132, 255, 0.7); }
+.capitulo { position: relative; min-height: 72vh; display: flex; flex-direction: column; justify-content: center; opacity: 0.22; transform: translateX(-6px); transition: opacity .6s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.capitulo.ativo { opacity: 1; transform: none; }
+.capitulo small { color: var(--acento-claro); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px; }
+.capitulo small i { position: absolute; left: -68px; font-style: normal; width: 30px; height: 30px; margin-top: -4px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--sutil); background: #0d1320; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14); transition: all .45s cubic-bezier(.2, .8, .2, 1); }
+.capitulo.passou small i { color: var(--acento-claro); box-shadow: inset 0 0 0 1.5px rgba(100, 210, 255, 0.55); }
+.capitulo.ativo small i { color: #fff; background: var(--acento); box-shadow: 0 0 0 6px rgba(10, 132, 255, 0.18), 0 0 26px rgba(10, 132, 255, 0.65); transform: scale(1.12); }
+.capitulo h3 { font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -0.038em; line-height: 1.06; margin-top: 14px; text-wrap: balance; }
+.capitulo p { color: var(--sutil); font-size: 17.5px; margin-top: 14px; max-width: 450px; }
+.presa { position: sticky; top: calc(50vh - 196px); height: 470px; }
+/* bolinhas embaixo da vitrine: mostram em qual tela está e levam a outra */
+.pontos { position: absolute; left: 0; right: 0; bottom: -44px; display: flex; justify-content: center; gap: 8px; }
+.pontos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); cursor: pointer; transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s; }
+.pontos button:hover { background: rgba(255, 255, 255, 0.45); }
+.pontos button.on { width: 28px; background: var(--acento-claro); }
+.vitrine { position: absolute; inset: 0; border-radius: 30px; padding: 26px; overflow: hidden; opacity: 0; transform: perspective(1400px) translateY(44px) rotateX(8deg) scale(0.94); filter: blur(8px); transition: opacity .55s ease, transform .9s cubic-bezier(.2, .8, .2, 1), filter .6s ease; pointer-events: none; display: flex; flex-direction: column; }
+.vitrine.antes { transform: perspective(1400px) translateY(-44px) rotateX(-8deg) scale(0.94); }
+.vitrine.ativa { opacity: 1; transform: none; filter: none; }
 .vitrine.cheia { padding: 0; }
 .vitrine .rotulo { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sutil); font-weight: 600; margin-bottom: 18px; }
 .vitrine .rotulo b { color: var(--texto); font-size: 15px; }
@@ -208,7 +211,7 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .aviso-fim b { color: var(--verde); }
 
 /* cena 2: diagnóstico */
-.pista { position: relative; height: 82px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--linha); overflow: hidden; margin-bottom: 14px; flex: none; }
+.pista { position: relative; height: 128px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--linha); overflow: hidden; margin-bottom: 14px; flex: none; }
 .pista::before { content: ""; position: absolute; left: 24px; right: 24px; top: 64%; height: 2px; background: rgba(255, 255, 255, 0.07); }
 .pista .bola { position: absolute; top: 64%; left: 0; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9ecff, #0a84ff 60%, #0050e0); box-shadow: 0 0 24px rgba(10, 132, 255, 0.6); }
 .pista .hz { position: absolute; left: 12px; top: 10px; font: 700 13px/1 var(--fonte); padding: 5px 10px; border-radius: 999px; background: rgba(255, 159, 10, 0.18); color: var(--laranja); transition: all .4s; font-variant-numeric: tabular-nums; }
@@ -362,7 +365,7 @@ footer a { color: var(--acento-claro); }
   .grade { grid-template-columns: repeat(2, 1fr); }
   .heroi-miolo { grid-template-columns: 1fr; gap: 36px; padding-bottom: 80px; }
   .heroi-lado { max-width: 420px; }
-  .palco { gap: 36px; }
+  .historia { gap: 40px; }
 }
 @media (max-width: 860px) {
   .barra nav { display: none; }
@@ -376,13 +379,15 @@ footer a { color: var(--acento-claro); }
   .rolar { display: none; }
   .janela { border-radius: 16px; padding: 5px; }
   .janela img { border-radius: 12px; }
-  /* no celular o palco empilha: texto em cima, cena embaixo, os dois presos na tela */
-  .trilha { height: calc(100vh + 6 * 70vh); height: calc(100svh + 6 * 70svh); }
-  .palco { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 18px; padding-top: 74px; }
-  .segmentos { margin-bottom: 14px; max-width: none; }
-  .capitulo h3 { font-size: 24px; margin-top: 8px; }
-  .capitulo p { font-size: 15px; margin-top: 8px; }
-  .presa { height: 360px; flex: none; }
+  /* no celular a vitrine fica presa no topo e o texto passa embaixo */
+  .historia { grid-template-columns: 1fr; gap: 0; }
+  .presa { order: -1; top: 84px; height: 370px; z-index: 2; }
+  .pontos, .linha { display: none; }
+  .capitulos { padding: 24px 0 10vh; }
+  .capitulo { min-height: 70vh; justify-content: flex-start; padding-top: 36px; transform: none; }
+  .capitulo small i { position: static; margin-top: 0; }
+  .capitulo h3 { font-size: 26px; margin-top: 10px; }
+  .capitulo p { font-size: 15.5px; margin-top: 10px; }
   .vitrine { padding: 18px; border-radius: 24px; }
   .vitrine.cheia { padding: 0; }
   .v-boost { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
@@ -512,13 +517,9 @@ footer a { color: var(--acento-claro); }
       <p>Role a página: cada parte do HM Boost aparece fazendo o que faz no seu PC.</p>
     </div>
 
-    <div class="trilha" id="trilha">
-      <div class="palco">
-      <div class="lado">
-        <div class="segmentos" id="segmentos">
-          <button aria-label="1. Um clique"><i></i></button><button aria-label="2. Diagnóstico"><i></i></button><button aria-label="3. Teste de FPS"><i></i></button><button aria-label="4. Internet"><i></i></button><button aria-label="5. Overlay"><i></i></button><button aria-label="6. Drivers"><i></i></button>
-        </div>
-        <div class="capitulos">
+    <div class="historia" id="historia">
+        <div class="capitulos" id="capitulos">
+          <span class="linha" aria-hidden="true"><i id="linha"></i></span>
           <div class="capitulo" data-cena="0">
             <small><i>1</i>UM CLIQUE</small>
             <h3>Otimiza o PC inteiro de uma vez.</h3>
@@ -550,9 +551,9 @@ footer a { color: var(--acento-claro); }
             <p>Vídeo, chipset e BIOS conferidos na NVIDIA, na AMD e na Intel, com a assinatura checada antes de instalar.</p>
           </div>
         </div>
-      </div>
 
       <div class="presa">
+        <div class="pontos" id="pontos"><button aria-label="Um clique"></button><button aria-label="Diagnóstico"></button><button aria-label="Teste de FPS"></button><button aria-label="Internet"></button><button aria-label="Overlay"></button><button aria-label="Drivers"></button></div>
         <div class="vitrine vidro" data-v="0">
           <div class="rotulo"><b>Otimização</b><span>Perfil · Para o seu PC</span></div>
           <div class="v-boost">
@@ -637,7 +638,6 @@ footer a { color: var(--acento-claro); }
             <li><span class="ic bios">BIOS</span><b>BIOS da placa-mãe</b><span class="estado cinza">só leitura</span><small>o app mostra, não mexe</small></li>
           </ul>
         </div>
-      </div>
       </div>
     </div>
   </section>
@@ -950,49 +950,52 @@ cenas[5] = laco(async (ok) => {
   await espera(3600, ok);
 });
 
-/* ───────── rolagem: um só laço por quadro cuida do herói, da janela do app e do palco ───────── */
+/* ───────── rolagem: o capítulo que passa pelo meio da tela escolhe a vitrine ───────── */
 {
   const caps = [...document.querySelectorAll(".capitulo")];
   const vits = [...document.querySelectorAll(".vitrine")];
-  const segs = [...$("segmentos").children];
-  const trilha = $("trilha"), janela = $("janela"), revela = $("revela");
-  const N = caps.length;
+  const pts = [...$("pontos").children];
+  const historia = $("historia"), lista = $("capitulos"), linha = $("linha"), janela = $("janela"), revela = $("revela");
   let atual = -1, naTela = false;
   const ativar = (i) => {
     if (i === atual) return;
     if (atual >= 0) cenas[atual].desligar();
     atual = i;
-    caps.forEach((c, j) => { c.classList.toggle("ativo", j === i); c.classList.toggle("antes", j < i); });
+    caps.forEach((c, j) => { c.classList.toggle("ativo", j === i); c.classList.toggle("passou", j < i); });
     vits.forEach((v, j) => { v.classList.toggle("ativa", j === i); v.classList.toggle("antes", j < i); });
+    pts.forEach((b, j) => b.classList.toggle("on", j === i));
     if (!calmo && naTela) cenas[i].ligar();
   };
-  // Clicar num risquinho leva ao capítulo.
-  segs.forEach((b, j) => b.addEventListener("click", () => {
-    const r = trilha.getBoundingClientRect(), total = r.height - innerHeight;
-    scrollTo({ top: scrollY + r.top + total * (j + 0.15) / N, behavior: calmo ? "auto" : "smooth" });
-  }));
+  const celular = matchMedia("(max-width: 860px)").matches;
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) ativar(+e.target.dataset.cena);
+  }, { rootMargin: celular ? "-62% 0px -30% 0px" : "-48% 0px -48% 0px" });
+  caps.forEach((c) => io.observe(c));
+  ativar(0);
+  // Fora da tela, a cena não anima.
+  new IntersectionObserver(([e]) => {
+    naTela = e.isIntersecting;
+    if (calmo || atual < 0) return;
+    naTela ? cenas[atual].ligar() : cenas[atual].desligar();
+  }, { threshold: 0 }).observe(historia);
+  // As bolinhas levam o capítulo escolhido para o meio da tela.
+  pts.forEach((b, j) => b.addEventListener("click", () => caps[j].scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" })));
 
   let pedido = false;
   const quadro = () => {
     pedido = false;
     const vh = innerHeight;
-    // janela do app: chega deitada e fica reta quando o topo dela passa de 30% da tela
     if (!calmo) {
+      // janela do app: chega deitada e fica reta conforme sobe
       const rr = revela.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh - rr.top) / (vh * 0.75)));
-      const q = suave(p);
+      const q = suave(Math.min(1, Math.max(0, (vh - rr.top) / (vh * 0.75))));
       janela.style.setProperty("--rx", (24 * (1 - q)).toFixed(2) + "deg");
       janela.style.setProperty("--sc", (0.88 + 0.12 * q).toFixed(4));
       revela.style.setProperty("--luz", (0.25 + 0.55 * q).toFixed(3));
     }
-    // palco: o quanto da trilha já passou decide o capítulo
-    const r = trilha.getBoundingClientRect(), total = r.height - vh;
-    const pos = Math.min(N - 0.0001, Math.max(0, -r.top / total * N));
-    const i = Math.floor(pos);
-    segs.forEach((b, j) => b.firstElementChild.style.setProperty("--p", j < i ? 1 : j > i ? 0 : (pos - i).toFixed(3)));
-    const agora = r.top < vh && r.bottom > 0;
-    if (agora !== naTela) { naTela = agora; if (!calmo && atual >= 0) naTela ? cenas[atual].ligar() : cenas[atual].desligar(); }
-    ativar(i);
+    // linha do tempo: enche até o meio da tela
+    const r = lista.getBoundingClientRect();
+    linha.style.setProperty("--cheio", Math.min(r.height, Math.max(0, vh / 2 - r.top)).toFixed(0) + "px");
   };
   const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
   addEventListener("scroll", pedir, { passive: true });
