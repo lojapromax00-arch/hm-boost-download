@@ -314,14 +314,104 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .drv .progresso i { display: block; height: 100%; width: 0; background: var(--acento); border-radius: 5px; }
 .drv li.baixando .progresso { display: block; }
 
-/* ───────── mais recursos ───────── */
-.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.mini { border-radius: 22px; padding: 22px; transition: transform .3s cubic-bezier(.2, .8, .2, 1), background .3s; }
-.mini:hover { transform: translateY(-4px); background: var(--vidro-forte); }
-.mini .ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(10, 132, 255, 0.16); color: var(--acento-claro); margin-bottom: 14px; }
-.mini .ico svg { width: 21px; height: 21px; }
-.mini h3 { font-size: 16.5px; letter-spacing: -0.015em; margin-bottom: 4px; }
-.mini p { color: var(--sutil); font-size: 14px; }
+/* ───────── mais recursos: cartões de tamanhos diferentes, cada um com o app trabalhando ───────── */
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(250px, auto); gap: 16px; }
+.bloco { position: relative; border-radius: 26px; padding: 24px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; isolation: isolate; transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
+.bloco:hover { transform: translateY(-4px); }
+/* brilho que segue o mouse por cima do vidro */
+.bloco::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(100, 180, 255, 0.16), transparent 60%); }
+.bloco:hover::before { opacity: 1; }
+.bloco .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(10, 132, 255, 0.16); color: var(--acento-claro); margin-bottom: 12px; }
+.bloco .ico svg { width: 20px; height: 20px; }
+.bloco h3 { font-size: 19px; letter-spacing: -0.02em; }
+.bloco p { color: var(--sutil); font-size: 14.5px; margin-top: 4px; max-width: 420px; }
+.vivo { margin-top: auto; }
+.b-jogo { grid-column: span 2; grid-row: span 2; }
+.b-serv { grid-column: span 2; }
+.b-jogo h3 { font-size: 26px; }
+.b-jogo p { font-size: 16px; }
+/* peças comuns das demonstrações */
+.linha-v { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14px; transition: opacity .5s, background .5s; }
+.linha-v .nome { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linha-v em { font-style: normal; font-size: 12.5px; color: var(--sutil); white-space: nowrap; transition: color .4s; }
+.chave { width: 38px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); position: relative; flex: none; transition: background .35s; }
+.chave::after { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.chave.on { background: var(--verde); }
+.chave.on::after { transform: translateX(16px); }
+.chip { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; white-space: nowrap; transition: background .4s, color .4s; }
+.chip.cinza { background: rgba(255, 255, 255, 0.08); color: var(--sutil); }
+.chip.verde { background: rgba(48, 209, 88, 0.16); color: var(--verde); }
+.chip.azul { background: rgba(10, 132, 255, 0.2); color: var(--acento-claro); }
+
+/* Modo Jogo */
+.mj-topo { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--linha); margin-bottom: 12px; }
+.mj-topo .jogo-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 13px/1 var(--titulo); background: linear-gradient(135deg, #2a3446, #161b26); color: #ffb648; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow .5s; }
+.b-jogo.jogando .mj-topo .jogo-ic { box-shadow: inset 0 0 0 1px rgba(255, 182, 72, 0.5), 0 0 24px rgba(255, 160, 40, 0.35); }
+.mj-topo div { flex: 1; }
+.mj-topo b { display: block; font-size: 15px; }
+.mj-topo small { color: var(--sutil); font-size: 12.5px; }
+.mj-lista { display: grid; gap: 8px; }
+.mj-lista .linha-v.baixa { opacity: .55; }
+.mj-lista .linha-v.baixa em { color: var(--laranja); }
+.mj-lista .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; transition: background .4s; }
+.mj-lista .linha-v.baixa .ponto { background: var(--laranja); }
+.mj-cpu { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--sutil); }
+.mj-cpu .barra { flex: 1; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.mj-cpu .barra i { display: block; height: 100%; width: 30%; border-radius: 8px; background: linear-gradient(90deg, var(--acento), var(--acento-claro)); transition: width 1s cubic-bezier(.2, .8, .2, 1); }
+.mj-cpu b { color: var(--texto); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+
+/* Config do FalleN: a mira mudando */
+.mira-caixa { height: 118px; border-radius: 18px; background: radial-gradient(80% 90% at 50% 40%, #4a5a6e, #1c232e); border: 1px solid var(--linha); position: relative; overflow: hidden; }
+.mira-caixa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(160, 128, 88, 0.35) 58%); }
+.mira-v { position: absolute; left: 50%; top: 50%; --g: 3px; --l: 9px; }
+.mira-v i { position: absolute; background: #5dff8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); transition: all .5s cubic-bezier(.3, 1.3, .5, 1); }
+.mira-v i:nth-child(1) { width: 2px; height: var(--l); left: -1px; bottom: var(--g); }
+.mira-v i:nth-child(2) { width: 2px; height: var(--l); left: -1px; top: var(--g); }
+.mira-v i:nth-child(3) { height: 2px; width: var(--l); top: -1px; right: var(--g); }
+.mira-v i:nth-child(4) { height: 2px; width: var(--l); top: -1px; left: var(--g); }
+.mira-dados { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* Tudo volta */
+.volta .linha-v { margin-bottom: 10px; }
+.volta-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 13.5px; font-weight: 600; transition: transform .15s, background .3s; }
+.volta-btn svg { width: 16px; height: 16px; transition: transform .7s cubic-bezier(.3, 1.2, .5, 1); }
+.volta-btn.aperta { transform: scale(.94); background: var(--acento); }
+.volta-btn.aperta svg { transform: rotate(-360deg); }
+
+/* Limpeza */
+.limpa-num { font: 700 40px/1 var(--titulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.limpa-num span { font-size: 16px; color: var(--sutil); font-weight: 600; margin-left: 4px; }
+.limpa-barra { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, 0.07); margin: 12px 0 10px; }
+.limpa-barra i { height: 100%; width: 0; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+.limpa-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--sutil); }
+.limpa-leg span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+
+/* Mouse */
+.dpi { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--linha); position: relative; }
+.dpi span { flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--sutil); position: relative; z-index: 1; transition: color .3s; font-variant-numeric: tabular-nums; }
+.dpi span.on { color: #fff; }
+.dpi .marcador { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 20px) / 3); border-radius: 999px; background: var(--acento); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+.mouse-info { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12.5px; color: var(--sutil); }
+.mouse-info b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.bateria { display: inline-block; width: 22px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; position: relative; vertical-align: -1px; margin-right: 6px; }
+.bateria::after { content: ""; position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: var(--b, 70%); max-width: calc(100% - 3px); border-radius: 1px; background: var(--verde); }
+
+/* Serviços */
+.serv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.serv-total { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--sutil); }
+.serv-total b { color: var(--texto); font-variant-numeric: tabular-nums; }
+
+/* Apps de fábrica */
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.app { display: grid; justify-items: center; gap: 6px; font-size: 11.5px; color: var(--sutil); transition: opacity .5s, transform .5s cubic-bezier(.3, 1.3, .5, 1), filter .5s; }
+.app i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 16px/1 var(--titulo); font-style: normal; color: #fff; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.app.sai { opacity: .18; transform: scale(.8); filter: grayscale(1); }
+.apps-rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--sutil); }
+
+/* Inicialização */
+.ini { display: grid; gap: 8px; }
+.ini-total { margin-top: 12px; font-size: 13px; color: var(--sutil); }
+.ini-total b { color: var(--texto); font-variant-numeric: tabular-nums; }
 
 /* segurança */
 .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -362,7 +452,7 @@ footer p + p { margin-top: 6px; }
 footer a { color: var(--acento-claro); }
 
 @media (max-width: 1000px) {
-  .grade { grid-template-columns: repeat(2, 1fr); }
+  .bento { grid-template-columns: repeat(2, 1fr); }
   .heroi-miolo { grid-template-columns: 1fr; gap: 36px; padding-bottom: 80px; }
   .heroi-lado { max-width: 420px; }
   .historia { gap: 40px; }
@@ -410,7 +500,14 @@ footer a { color: var(--acento-claro); }
   .diag li:nth-child(4) { display: none; }
 }
 @media (max-width: 560px) {
-  .grade { grid-template-columns: 1fr; }
+  .bento { grid-template-columns: 1fr; }
+  .b-jogo, .b-serv { grid-column: auto; grid-row: auto; }
+  .serv { grid-template-columns: 1fr; }
+  .mj-topo small { display: none; }
+  .mj-cpu { flex-wrap: wrap; }
+  .mj-cpu > span:first-child { flex-basis: 100%; }
+  .b-jogo h3 { font-size: 22px; }
+  .b-jogo p { font-size: 15px; }
   .presa { height: 330px; }
   .capitulo p { font-size: 14.5px; }
   .jogo .hud { font-size: 17px; bottom: 10px; }
@@ -648,15 +745,93 @@ footer a { color: var(--acento-claro); }
       <h2>Tudo num lugar só.</h2>
       <p>Sem precisar entender de Windows, e sem promessa de FPS em dobro: o ganho de verdade vem de configurar certo.</p>
     </div>
-    <div class="grade">
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a3 3 0 0 1-5.2 1.4L14 16h-4l-1.9 2.4A3 3 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zM7 10v4M5 12h4"/></svg></div><h3>Modo Jogo</h3><p>Quando o jogo abre, o resto espera. Quando fecha, tudo volta.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Config do FalleN</h3><p>Teclas, mira e vídeo do pro no CS2, com sensibilidade para o seu mouse.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg></div><h3>Tudo volta</h3><p>Cada ajuste guarda o original e tem Desfazer.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/></svg></div><h3>Serviços</h3><p>Desliga o que você não usa, explicando cada um.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div><h3>Limpeza</h3><p>Tira arquivo temporário sem tocar nos seus documentos.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></div><h3>Apps de fábrica</h3><p>Remove o que veio junto com o Windows e reinstala se quiser.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 7v4"/></svg></div><h3>Mouse</h3><p>Taxa de atualização, DPI e bateria dos mouses Logitech.</p></div>
-      <div class="mini vidro surge"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></div><h3>Inicialização</h3><p>Escolhe o que abre junto com o Windows.</p></div>
+    <div class="bento">
+      <article class="bloco vidro surge b-jogo" id="k-jogo">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a3 3 0 0 1-5.2 1.4L14 16h-4l-1.9 2.4A3 3 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zM7 10v4M5 12h4"/></svg></div><h3>Modo Jogo</h3><p>Quando o jogo abre, o resto espera: os programas de fundo vão para prioridade baixa. Quando o jogo fecha, tudo volta como estava.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="mj-topo"><span class="jogo-ic">CS2</span><div><b id="mj-t">Aguardando um jogo</b><small id="mj-s">reconhece 30 jogos e as bibliotecas</small></div><span class="chip cinza" id="mj-chip">pronto</span></div>
+          <div class="mj-lista" id="mj-lista">
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Discord</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Navegador</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">OneDrive</span><em>normal</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Atualizador de apps</span><em>normal</em></div>
+          </div>
+          <div class="mj-cpu"><span>Processador livre para o jogo</span><span class="barra"><i id="mj-barra"></i></span><b id="mj-pct">30%</b></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-fallen">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><h3>Config do FalleN</h3><p>Teclas, mira e vídeo do pro no CS2.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="mira-caixa"><span class="mira-v" id="fl-mira"><i></i><i></i><i></i><i></i></span></div>
+          <div class="mira-dados"><span class="chip azul" id="fl-chip">mira do pro</span><span class="chip cinza">4:3 esticado</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge volta" id="k-volta">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg></div><h3>Tudo volta</h3><p>Cada ajuste guarda o original e tem Desfazer.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="linha-v"><span class="nome">Teclas de aderência</span><span class="chave on" id="vt-chave"></span></div>
+          <div class="volta-btn" id="vt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg><span id="vt-txt">Desfazer</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-limpa">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div><h3>Limpeza</h3><p>Tira arquivo temporário sem tocar nos seus documentos.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="limpa-num"><b id="lp-num">0,0</b><span>GB liberados</span></div>
+          <div class="limpa-barra"><i id="lp-1" style="background:#0a84ff"></i><i id="lp-2" style="background:#64d2ff"></i><i id="lp-3" style="background:#5e5ce6"></i></div>
+          <div class="limpa-leg"><span style="--c:#0a84ff">Temporários</span><span style="--c:#64d2ff">Miniaturas</span><span style="--c:#5e5ce6">Lixeira</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-mouse">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 7v4"/></svg></div><h3>Mouse</h3><p>DPI, taxa e bateria dos mouses Logitech.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="dpi" id="ms-dpi"><span class="marcador" id="ms-marc"></span><span class="on">400</span><span>800</span><span>1600</span></div>
+          <div class="mouse-info"><span>Taxa <b>1000 Hz</b></span><span><i class="bateria" id="ms-bat" style="--b:82%"></i><b id="ms-bat-t">82%</b></span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge b-serv" id="k-serv">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/></svg></div><h3>Serviços</h3><p>Desliga o que você não usa, explicando cada um. Se precisar de algum depois, liga de novo com um clique.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="serv" id="sv-lista">
+            <div class="linha-v"><span class="nome">Fax</span><span class="chave on"></span></div>
+            <div class="linha-v"><span class="nome">Telemetria do Windows</span><span class="chave on"></span></div>
+            <div class="linha-v"><span class="nome">Demonstração de loja</span><span class="chave on"></span></div>
+            <div class="linha-v"><span class="nome">Mapas baixados</span><span class="chave on"></span></div>
+          </div>
+          <div class="serv-total"><span>Rodando em segundo plano</span><b id="sv-num">4 serviços</b></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-apps">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></div><h3>Apps de fábrica</h3><p>Remove o que veio com o Windows e reinstala se quiser.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="apps" id="ap-lista">
+            <span class="app"><i style="--c:#d6453d">N</i>Notícias</span>
+            <span class="app"><i style="--c:#2f8fe0">C</i>Clima</span>
+            <span class="app"><i style="--c:#1f9d6b">P</i>Paciência</span>
+            <span class="app"><i style="--c:#8f5be8">D</i>Dicas</span>
+            <span class="app"><i style="--c:#e08a2f">V</i>Vídeos</span>
+            <span class="app"><i style="--c:#3d6fd6">M</i>Mapas</span>
+          </div>
+          <div class="apps-rodape"><span id="ap-txt">6 apps de fábrica</span><span class="chip azul">Reinstalar</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge" id="k-ini">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></div><h3>Inicialização</h3><p>Escolhe o que abre junto com o Windows.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="ini" id="in-lista">
+            <div class="linha-v"><span class="nome">Música</span><span class="chave on"></span></div>
+            <div class="linha-v"><span class="nome">Chat do trabalho</span><span class="chave on"></span></div>
+            <div class="linha-v"><span class="nome">Discord</span><span class="chave on"></span></div>
+          </div>
+          <div class="ini-total">Abrem com o Windows: <b id="in-num">3</b></div>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -1005,6 +1180,93 @@ cenas[5] = laco(async (ok) => {
     $("b-pct").textContent = "100%"; $("b-anel").style.strokeDashoffset = 0; [...$("b-etapas").children].forEach((l) => l.className = "feita"); $("b-fim").classList.add("on");
     $("d-hz").textContent = "144 Hz"; $("d-m").className = "m ok"; $("d-m").textContent = "✓"; $("d-em").textContent = "144 Hz"; $("d-btn").classList.add("some");
     $("f-antes").textContent = "281"; $("f-depois").textContent = "306"; $("f-ganho").textContent = "+8,9%";
+  }
+}
+
+/* ───────── recursos: cada cartão anima só enquanto aparece na tela ───────── */
+{
+  const vivos = {
+    "k-jogo": laco(async (ok) => {
+      const card = $("k-jogo"), t = $("mj-t"), sub = $("mj-s"), chip = $("mj-chip"), barra = $("mj-barra"), pct = $("mj-pct");
+      const linhas = [...$("mj-lista").children];
+      const por = (v) => { barra.style.width = v + "%"; pct.textContent = v + "%"; };
+      card.classList.remove("jogando"); t.textContent = "Aguardando um jogo"; sub.textContent = "reconhece 30 jogos e as bibliotecas"; chip.className = "chip cinza"; chip.textContent = "pronto";
+      linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
+      await espera(2200, ok);
+      card.classList.add("jogando"); t.textContent = "Counter-Strike 2 abriu"; sub.textContent = "Modo Jogo ligado"; chip.className = "chip verde"; chip.textContent = "jogando";
+      for (let i = 0; i < linhas.length; i++) {
+        await espera(550, ok);
+        linhas[i].classList.add("baixa"); linhas[i].querySelector("em").textContent = "prioridade baixa";
+        por([42, 55, 63, 71][i]);
+      }
+      await espera(4200, ok);
+      t.textContent = "O jogo fechou"; sub.textContent = "tudo voltou como estava"; chip.className = "chip cinza"; chip.textContent = "pronto"; card.classList.remove("jogando");
+      linhas.forEach((l) => { l.classList.remove("baixa"); l.querySelector("em").textContent = "normal"; }); por(30);
+      await espera(2400, ok);
+    }),
+    "k-fallen": laco(async (ok) => {
+      const m = $("fl-mira"), chip = $("fl-chip");
+      const miras = [["5px", "12px", "mira padrão"], ["2px", "7px", "mira do pro"]];
+      for (const [g, l, nome] of miras) { m.style.setProperty("--g", g); m.style.setProperty("--l", l); chip.textContent = nome; await espera(2200, ok); }
+    }),
+    "k-volta": laco(async (ok) => {
+      const ch = $("vt-chave"), btn = $("vt-btn"), txt = $("vt-txt");
+      ch.classList.add("on"); txt.textContent = "Desfazer"; btn.classList.remove("aperta");
+      await espera(2000, ok);
+      btn.classList.add("aperta"); await espera(260, ok); btn.classList.remove("aperta");
+      ch.classList.remove("on"); txt.textContent = "Voltou ao original ✓";
+      await espera(2600, ok);
+      txt.textContent = "Aplicar de novo"; await espera(900, ok);
+    }),
+    "k-limpa": laco(async (ok) => {
+      const n = $("lp-num"), partes = [$("lp-1"), $("lp-2"), $("lp-3")];
+      partes.forEach((p) => p.style.width = "0%"); n.textContent = "0,0";
+      await espera(600, ok);
+      const fim = [52, 16, 28];
+      partes.forEach((p, i) => setTimeout(() => { p.style.width = fim[i] + "%"; }, i * 350));
+      await animar(1800, (q) => { n.textContent = (5.6 * suave(q)).toFixed(1).replace(".", ","); }, ok);
+      await espera(3600, ok);
+    }),
+    "k-mouse": laco(async (ok) => {
+      const marc = $("ms-marc"), ops = [...$("ms-dpi").querySelectorAll("span:not(.marcador)")];
+      for (let i = 0; i < 3; i++) {
+        marc.style.transform = `translateX(calc(${i} * (100% + 6px)))`;
+        ops.forEach((o, j) => o.classList.toggle("on", j === i));
+        await espera(1500, ok);
+      }
+    }),
+    "k-serv": laco(async (ok) => {
+      const chaves = [...$("sv-lista").querySelectorAll(".chave")], num = $("sv-num");
+      chaves.forEach((c) => c.classList.add("on")); num.textContent = "4 serviços";
+      await espera(1400, ok);
+      for (let i = 0; i < chaves.length; i++) { chaves[i].classList.remove("on"); num.textContent = (3 - i) + (3 - i === 1 ? " serviço" : " serviços"); await espera(650, ok); }
+      num.textContent = "nenhum desses";
+      await espera(3200, ok);
+    }),
+    "k-apps": laco(async (ok) => {
+      const apps = [...$("ap-lista").children], txt = $("ap-txt");
+      apps.forEach((a) => a.classList.remove("sai")); txt.textContent = "6 apps de fábrica";
+      await espera(1400, ok);
+      for (const i of [0, 2, 3, 4]) { apps[i].classList.add("sai"); await espera(450, ok); }
+      txt.textContent = "4 removidos";
+      await espera(3200, ok);
+    }),
+    "k-ini": laco(async (ok) => {
+      const chaves = [...$("in-lista").querySelectorAll(".chave")], num = $("in-num");
+      chaves.forEach((c) => c.classList.add("on")); num.textContent = "3";
+      await espera(1500, ok);
+      for (const i of [0, 1]) { chaves[i].classList.remove("on"); num.textContent = String(+num.textContent - 1); await espera(700, ok); }
+      await espera(3200, ok);
+    }),
+  };
+  if (!calmo) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const v = vivos[e.target.id]; if (v) e.isIntersecting ? v.ligar() : v.desligar(); }), { threshold: 0.35 });
+    Object.keys(vivos).forEach((id) => io.observe($(id)));
+    // brilho do vidro acompanha o mouse
+    if (matchMedia("(pointer: fine)").matches) document.querySelectorAll(".bloco").forEach((b) => b.addEventListener("pointermove", (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty("--mx", (e.clientX - r.left) + "px"); b.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }));
   }
 }
 
