@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HM Boost: deixa o Windows no ponto para jogar</title>
+<meta name="description" content="Otimizador de Windows para jogos. Diagnóstico das peças, ajustes que dá para desfazer, Modo Jogo, teste de FPS e drivers direto do fabricante. Grátis.">
+<meta property="og:title" content="HM Boost">
+<meta property="og:description" content="Deixa o Windows no ponto para jogar. Cada ajuste é explicado e dá para desfazer.">
+<meta property="og:image" content="img/inicio.jpg">
+<meta name="theme-color" content="#08090d">
+<link rel="icon" href="img/logo.png">
+<style>
+:root {
+  --fundo: #08090d;
+  --texto: #f5f5f7;
+  --sutil: #a1a1a8;
+  --vidro: rgba(44, 46, 58, 0.46);
+  --vidro-forte: rgba(58, 60, 74, 0.72);
+  --vidro-borda: rgba(255, 255, 255, 0.13);
+  --brilho: rgba(255, 255, 255, 0.16);
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 44px rgba(0, 0, 0, 0.38);
+  --linha: rgba(255, 255, 255, 0.09);
+  --acento: #0a84ff;
+  --acento-claro: #64d2ff;
+  --verde: #30d158;
+  --raio: 22px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--fundo); color: var(--texto);
+  font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, .num { font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+
+/* fundo: manchas azuis que o vidro desfoca, iguais às do app */
+#fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--fundo); }
+#fundo i { position: absolute; border-radius: 50%; filter: blur(110px); }
+#fundo i:nth-child(1) { width: 720px; height: 720px; left: -220px; top: -260px; background: rgba(10, 132, 255, 0.42); }
+#fundo i:nth-child(2) { width: 820px; height: 820px; right: -300px; top: 18%; background: rgba(0, 88, 208, 0.42); }
+#fundo i:nth-child(3) { width: 640px; height: 640px; left: 22%; bottom: -380px; background: rgba(50, 173, 230, 0.24); }
+
+.vidro {
+  background: var(--vidro);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: inset 0 1px 0 var(--brilho), var(--sombra);
+}
+.miolo { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+/* topo */
+header { position: sticky; top: 14px; z-index: 10; margin-top: 14px; }
+.barra { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 999px; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.015em; }
+.marca img { width: 38px; height: auto; filter: drop-shadow(0 4px 10px rgba(10, 132, 255, 0.35)); }
+.barra nav { display: flex; gap: 4px; margin-left: auto; }
+.barra nav a { padding: 7px 14px; border-radius: 999px; color: var(--sutil); font-size: 14.5px; }
+.barra nav a:hover { color: var(--texto); background: rgba(255, 255, 255, 0.06); }
+
+/* botões lisos, como no app: sem degradê e sem brilho */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 999px; padding: 12px 22px; font: 600 15.5px/1 inherit; font-family: inherit; cursor: pointer; transition: background .15s, transform .15s; }
+.btn:active { transform: scale(0.98); }
+.btn.primario { background: var(--acento); color: #fff; }
+.btn.primario:hover { background: #2a93ff; }
+.btn.vidro { color: var(--texto); }
+.btn.vidro:hover { background: var(--vidro-forte); }
+.btn.mini { padding: 8px 16px; font-size: 14px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.grande { padding: 16px 30px; font-size: 17px; }
+
+/* herói */
+.heroi { text-align: center; padding: 84px 0 40px; }
+.heroi .logo { width: min(340px, 70vw); margin: 0 auto 26px; filter: drop-shadow(0 18px 40px rgba(10, 132, 255, 0.35)); }
+.heroi h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; }
+.heroi h1 span { color: var(--acento-claro); }
+.heroi p.sub { color: var(--sutil); font-size: clamp(17px, 2vw, 20px); max-width: 640px; margin: 18px auto 0; }
+.acoes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.info-baixar { margin-top: 14px; color: var(--sutil); font-size: 14px; }
+.info-baixar b { color: var(--texto); font-weight: 600; }
+.selos { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+.selo { padding: 6px 14px; border-radius: 999px; font-size: 13.5px; color: var(--sutil); }
+.selo i { font-style: normal; color: var(--verde); margin-right: 6px; }
+
+/* janela com print do app */
+.vitrine { margin: 36px auto 0; max-width: 1040px; padding: 10px; border-radius: 30px; }
+.vitrine img { border-radius: 22px; width: 100%; }
+
+/* seções */
+section { padding: 90px 0 0; }
+.titulo-sec { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+.titulo-sec small { color: var(--acento-claro); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; }
+.titulo-sec h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; line-height: 1.12; margin-top: 8px; }
+.titulo-sec p { color: var(--sutil); margin-top: 12px; font-size: 17px; }
+
+.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cartao { border-radius: var(--raio); padding: 26px 24px; }
+.cartao .ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: rgba(10, 132, 255, 0.16); color: var(--acento-claro); margin-bottom: 16px; }
+.cartao .ico svg { width: 22px; height: 22px; }
+.cartao h3 { font-size: 18px; letter-spacing: -0.015em; margin-bottom: 6px; }
+.cartao p { color: var(--sutil); font-size: 15px; }
+
+/* galeria de telas */
+.abas { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; width: fit-content; margin: 0 auto 22px; padding: 4px; border-radius: 999px; }
+.abas button { border: 0; background: none; color: var(--sutil); padding: 9px 18px; border-radius: 999px; font: 600 14.5px/1 inherit; font-family: inherit; cursor: pointer; }
+.abas button:hover { color: var(--texto); }
+.abas button[aria-selected="true"] { background: rgba(255, 255, 255, 0.12); color: var(--texto); }
+.tela { max-width: 1040px; margin: 0 auto; padding: 10px; border-radius: 30px; }
+.tela img { border-radius: 22px; width: 100%; aspect-ratio: 1240 / 820; object-fit: cover; }
+.legenda { text-align: center; color: var(--sutil); margin-top: 16px; min-height: 26px; }
+
+/* sem medo */
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lista { list-style: none; padding: 0; display: grid; gap: 14px; margin-top: 14px; }
+.lista li { display: flex; gap: 12px; color: var(--sutil); font-size: 15.5px; }
+.lista li b { color: var(--texto); font-weight: 600; }
+.lista .m { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-top: 1px; }
+.lista .sim { background: rgba(48, 209, 88, 0.18); color: var(--verde); }
+.lista .nao { background: rgba(255, 255, 255, 0.08); color: var(--sutil); }
+
+/* instalar */
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: p; }
+.passo { border-radius: var(--raio); padding: 26px 24px; }
+.passo .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-weight: 700; margin-bottom: 14px; }
+.passo h3 { font-size: 17.5px; margin-bottom: 6px; }
+.passo p { color: var(--sutil); font-size: 15px; }
+.passo kbd { font: 600 13px/1 inherit; font-family: inherit; padding: 3px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.1); color: var(--texto); white-space: nowrap; }
+
+/* chamada final */
+.final { border-radius: 30px; padding: 54px 30px; text-align: center; }
+.final h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; }
+.final p { color: var(--sutil); margin-top: 10px; }
+
+footer { padding: 60px 0 40px; text-align: center; color: var(--sutil); font-size: 13.5px; }
+footer p + p { margin-top: 6px; }
+footer a { color: var(--acento-claro); }
+
+@media (max-width: 860px) {
+  .grade, .passos, .duas { grid-template-columns: 1fr; }
+  .barra nav { display: none; }
+  .barra .btn { margin-left: auto; }
+  .heroi { padding-top: 56px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surge { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .surge.visto { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div id="fundo"><i></i><i></i><i></i></div>
+
+<header class="miolo">
+  <div class="barra vidro">
+    <a class="marca" href="#"><img src="img/logo.png" alt=""><span>HM Boost</span></a>
+    <nav>
+      <a href="#recursos">Recursos</a>
+      <a href="#telas">Telas</a>
+      <a href="#seguro">Segurança</a>
+      <a href="#instalar">Como instalar</a>
+    </nav>
+    <a class="btn primario mini baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">Baixar</a>
+  </div>
+</header>
+
+<main>
+  <div class="heroi miolo">
+    <img class="logo" src="img/logo.png" alt="HM Boost">
+    <h1>Windows no ponto<br><span>para jogar.</span></h1>
+    <p class="sub">O HM Boost olha as peças do seu PC, diz o que está fora do lugar e arruma. Cada ajuste é explicado e dá para desfazer com um clique.</p>
+    <div class="acoes">
+      <a class="btn primario grande baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        Baixar para Windows
+      </a>
+      <a class="btn vidro grande" href="#telas">Ver as telas</a>
+    </div>
+    <p class="info-baixar" id="info-baixar">Grátis · Windows 10 e 11 (64 bits)</p>
+    <div class="selos">
+      <span class="selo vidro"><i>✓</i>Atualiza sozinho</span>
+      <span class="selo vidro"><i>✓</i>Tudo volta ao original</span>
+      <span class="selo vidro"><i>✓</i>Drivers só do fabricante</span>
+    </div>
+    <div class="vitrine vidro surge"><img src="img/inicio.jpg" alt="Painel do HM Boost" width="1600" height="1058"></div>
+  </div>
+
+  <section id="recursos" class="miolo">
+    <div class="titulo-sec surge">
+      <small>O QUE ELE FAZ</small>
+      <h2>Tudo num lugar só, sem precisar entender de Windows.</h2>
+      <p>Nada de mágica nem promessa de FPS em dobro: o ganho de verdade vem de configurar certo, e é isso que ele faz.</p>
+    </div>
+    <div class="grade">
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Diagnóstico</h3>
+        <p>Confere memória em XMP, taxa do monitor, placa de vídeo, driver e mais. O que dá para corrigir tem botão.</p>
+      </div>
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+        <h3>Ajustes que voltam</h3>
+        <p>Serviços, energia, rede, apps de fábrica e inicialização. O app guarda o original antes de mudar.</p>
+      </div>
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="0.8" fill="currentColor"/><circle cx="18" cy="13.5" r="0.8" fill="currentColor"/></svg></div>
+        <h3>Modo Jogo</h3>
+        <p>Quando o jogo abre, ele ganha prioridade e o resto espera. Quando fecha, tudo volta sozinho.</p>
+      </div>
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h3>Teste de FPS</h3>
+        <p>Roda o mapa de benchmark do CS2 sem e com o boost e mostra a diferença real, medida no seu PC.</p>
+      </div>
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+        <h3>Drivers oficiais</h3>
+        <p>Acha o driver certo da sua placa NVIDIA, AMD ou Intel direto no site do fabricante. Nada de site de terceiros.</p>
+      </div>
+      <div class="cartao vidro surge">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div>
+        <h3>Config de pro no CS2</h3>
+        <p>Teclas, mira e vídeo iguais aos do FalleN num clique, com sensibilidade ajustada ao seu mouse. O Desfazer põe tudo como estava.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="telas" class="miolo">
+    <div class="titulo-sec surge">
+      <small>POR DENTRO</small>
+      <h2>Bonito e direto ao ponto.</h2>
+      <p>Visual de vidro, tudo em português, e cada tela explica o que faz.</p>
+    </div>
+    <div class="abas vidro" role="tablist">
+      <button role="tab" aria-selected="true" data-img="inicio" data-txt="O Painel mostra o uso das peças e otimiza tudo com um botão.">Painel</button>
+      <button role="tab" aria-selected="false" data-img="diagnostico" data-txt="O Diagnóstico aponta o que está fora do padrão e corrige o que dá.">Diagnóstico</button>
+      <button role="tab" aria-selected="false" data-img="teste-fps" data-txt="O Teste de FPS mede o jogo sem e com o boost, na mesma cena.">Teste de FPS</button>
+      <button role="tab" aria-selected="false" data-img="drivers" data-txt="Drivers confere vídeo, chipset e BIOS direto com o fabricante.">Drivers</button>
+      <button role="tab" aria-selected="false" data-img="fallen" data-txt="Config do FalleN aplica teclas, mira e vídeo do pro, e desfaz quando quiser.">FalleN</button>
+      <button role="tab" aria-selected="false" data-img="overlay" data-txt="O overlay mostra só o FPS num canto, fora do radar, e some fora do jogo.">Overlay</button>
+    </div>
+    <div class="tela vidro"><img id="tela-img" src="img/inicio.jpg" alt="Tela do HM Boost" width="1600" height="1058"></div>
+    <p class="legenda" id="tela-txt">O Painel mostra o uso das peças e otimiza tudo com um botão.</p>
+  </section>
+
+  <section id="seguro" class="miolo">
+    <div class="titulo-sec surge">
+      <small>SEM MEDO</small>
+      <h2>Mexe só no que é seguro.</h2>
+      <p>Antes de mudar qualquer coisa, o app guarda como estava e pode criar um ponto de restauração do Windows.</p>
+    </div>
+    <div class="duas">
+      <div class="cartao vidro surge">
+        <h3>O que ele faz</h3>
+        <ul class="lista">
+          <li><span class="m sim">✓</span><span><b>Guarda o original</b> de cada ajuste e desfaz com um clique.</span></li>
+          <li><span class="m sim">✓</span><span><b>Explica cada item</b>, com o ganho e o risco de cada um.</span></li>
+          <li><span class="m sim">✓</span><span><b>Mostra o histórico</b> de tudo que foi feito, com data e hora.</span></li>
+          <li><span class="m sim">✓</span><span><b>Baixa drivers</b> só da NVIDIA, AMD, Intel e Microsoft, e confere a assinatura.</span></li>
+        </ul>
+      </div>
+      <div class="cartao vidro surge">
+        <h3>O que ele não toca</h3>
+        <ul class="lista">
+          <li><span class="m nao">✕</span><span><b>Antivírus</b> (Windows Defender) e firewall.</span></li>
+          <li><span class="m nao">✕</span><span><b>Windows Update</b>: as atualizações continuam como estão.</span></li>
+          <li><span class="m nao">✕</span><span><b>Anticheat</b> e arquivos dos jogos. A única exceção é a Config do FalleN, que você liga se quiser e desfaz quando quiser.</span></li>
+          <li><span class="m nao">✕</span><span><b>Seus arquivos</b>: a limpeza não apaga documentos, senhas nem jogos.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar" class="miolo">
+    <div class="titulo-sec surge">
+      <small>COMO INSTALAR</small>
+      <h2>Três passos e pronto.</h2>
+      <p>O Windows pode avisar que não conhece o app, porque ele é novo e independente. É normal.</p>
+    </div>
+    <div class="passos">
+      <div class="passo vidro surge">
+        <div class="n">1</div>
+        <h3>Baixe o instalador</h3>
+        <p>Clique em <kbd>Baixar para Windows</kbd>. São só uns 4 MB.</p>
+      </div>
+      <div class="passo vidro surge">
+        <div class="n">2</div>
+        <h3>Abra o arquivo</h3>
+        <p>Se aparecer "O Windows protegeu o computador", clique em <kbd>Mais informações</kbd> e depois em <kbd>Executar assim mesmo</kbd>.</p>
+      </div>
+      <div class="passo vidro surge">
+        <div class="n">3</div>
+        <h3>Diga "Sim"</h3>
+        <p>O app pede administrador porque mexe em configurações do Windows. Depois disso ele se atualiza sozinho.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="miolo">
+    <div class="final vidro surge">
+      <h2>Pronto para jogar melhor?</h2>
+      <p id="info-final">Grátis, em português, e tudo volta ao original quando você quiser.</p>
+      <div class="acoes">
+        <a class="btn primario grande baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Baixar para Windows
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="miolo">
+  <p>HM Boost · otimizador de Windows para jogos</p>
+  <p>Config do FalleN usa as configurações que ele divulga publicamente. O HM Boost não tem ligação com o jogador nem com a Valve.</p>
+  <p><a href="https://github.com/lojapromax00-arch/hm-boost-download/releases">Todas as versões</a></p>
+</footer>
+
+<script>
+// Pega a versão mais nova direto do GitHub, para o botão baixar o instalador na hora.
+// Se o GitHub não responder, o botão continua levando à página da versão mais nova.
+fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases/latest")
+  .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+  .then((rel) => {
+    const exe = (rel.assets || []).find((a) => /\.exe$/i.test(a.name));
+    if (!exe) return;
+    document.querySelectorAll(".baixar").forEach((a) => { a.href = exe.browser_download_url; });
+    const ver = String(rel.tag_name || "").replace(/^v/, "");
+    const mb = (exe.size / 1048576).toFixed(1).replace(".", ",");
+    const data = new Date(rel.published_at).toLocaleDateString("pt-BR");
+    document.getElementById("info-baixar").innerHTML = `Versão <b>${ver}</b> · ${mb} MB · ${data} · Grátis · Windows 10 e 11 (64 bits)`;
+  })
+  .catch(() => {});
+
+// Galeria de telas
+const abas = document.querySelectorAll(".abas button");
+const img = document.getElementById("tela-img"), txt = document.getElementById("tela-txt");
+abas.forEach((b) => b.addEventListener("click", () => {
+  abas.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  img.src = `img/${b.dataset.img}.jpg`; img.alt = b.textContent; txt.textContent = b.dataset.txt;
+}));
+abas.forEach((b) => { const i = new Image(); i.src = `img/${b.dataset.img}.jpg`; });
+
+// Entrada suave ao rolar
+const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); obs.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll(".surge").forEach((el) => obs.observe(el));
+</script>
+</body>
+</html>
