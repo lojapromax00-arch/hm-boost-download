@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HM Boost: deixa o Windows no ponto para jogar</title>
-<meta name="description" content="Otimizador de Windows para jogos. Diagnóstico das peças, ajustes que dá para desfazer, Modo Jogo, teste de FPS e drivers direto do fabricante. Grátis.">
+<meta name="description" content="Otimizador de Windows para jogos. Experimente o app de verdade aqui no site, sem instalar: diagnóstico das peças, ajustes que dá para desfazer, Modo Jogo, teste de FPS e drivers direto do fabricante. Grátis.">
 <meta property="og:title" content="HM Boost">
-<meta property="og:description" content="Deixa o Windows no ponto para jogar. Cada ajuste é explicado e dá para desfazer.">
+<meta property="og:description" content="Deixa o Windows no ponto para jogar. Experimente o app aqui mesmo, sem instalar.">
 <meta property="og:image" content="img/inicio.jpg">
 <meta name="theme-color" content="#08090d">
 <link rel="icon" href="img/logo.png">
@@ -15,6 +15,7 @@
   --fundo: #08090d;
   --texto: #f5f5f7;
   --sutil: #a1a1a8;
+  --fraco: #6e6e76;
   --vidro: rgba(44, 46, 58, 0.46);
   --vidro-forte: rgba(58, 60, 74, 0.72);
   --vidro-borda: rgba(255, 255, 255, 0.13);
@@ -24,7 +25,10 @@
   --acento: #0a84ff;
   --acento-claro: #64d2ff;
   --verde: #30d158;
+  --laranja: #ff9f0a;
   --raio: 22px;
+  --fonte: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --fonte-titulo: "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -37,6 +41,8 @@ body {
 h1, h2, h3, .num { font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--acento-claro); outline-offset: 3px; }
 
 /* fundo: manchas azuis que o vidro desfoca, iguais às do app */
 #fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--fundo); }
@@ -52,10 +58,10 @@ img { display: block; max-width: 100%; height: auto; }
   border: 1px solid var(--vidro-borda);
   box-shadow: inset 0 1px 0 var(--brilho), var(--sombra);
 }
-.miolo { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.miolo { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
 
 /* topo */
-header { position: sticky; top: 14px; z-index: 10; margin-top: 14px; }
+header { position: sticky; top: 14px; z-index: 20; margin-top: 14px; }
 .barra { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 999px; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.015em; }
 .marca img { width: 38px; height: auto; filter: drop-shadow(0 4px 10px rgba(10, 132, 255, 0.35)); }
@@ -64,59 +70,182 @@ header { position: sticky; top: 14px; z-index: 10; margin-top: 14px; }
 .barra nav a:hover { color: var(--texto); background: rgba(255, 255, 255, 0.06); }
 
 /* botões lisos, como no app: sem degradê e sem brilho */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 999px; padding: 12px 22px; font: 600 15.5px/1 inherit; font-family: inherit; cursor: pointer; transition: background .15s, transform .15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 999px; padding: 12px 22px; font: 600 15.5px/1 var(--fonte); cursor: pointer; transition: background .15s, transform .15s; color: var(--texto); }
 .btn:active { transform: scale(0.98); }
 .btn.primario { background: var(--acento); color: #fff; }
 .btn.primario:hover { background: #2a93ff; }
-.btn.vidro { color: var(--texto); }
 .btn.vidro:hover { background: var(--vidro-forte); }
 .btn.mini { padding: 8px 16px; font-size: 14px; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.grande { padding: 16px 30px; font-size: 17px; }
 
 /* herói */
-.heroi { text-align: center; padding: 84px 0 40px; }
-.heroi .logo { width: min(340px, 70vw); margin: 0 auto 26px; filter: drop-shadow(0 18px 40px rgba(10, 132, 255, 0.35)); }
-.heroi h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; }
+.heroi { text-align: center; padding: 70px 0 0; }
+.heroi .logo { width: min(250px, 56vw); margin: 0 auto 22px; filter: drop-shadow(0 18px 40px rgba(10, 132, 255, 0.35)); }
+.etiqueta { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; font-size: 13.5px; color: var(--sutil); margin-bottom: 20px; }
+.etiqueta b { background: rgba(10, 132, 255, 0.2); color: var(--acento-claro); padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.heroi h1 { font-size: clamp(38px, 6vw, 68px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; }
 .heroi h1 span { color: var(--acento-claro); }
 .heroi p.sub { color: var(--sutil); font-size: clamp(17px, 2vw, 20px); max-width: 640px; margin: 18px auto 0; }
-.acoes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.acoes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
 .info-baixar { margin-top: 14px; color: var(--sutil); font-size: 14px; }
 .info-baixar b { color: var(--texto); font-weight: 600; }
-.selos { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-.selo { padding: 6px 14px; border-radius: 999px; font-size: 13.5px; color: var(--sutil); }
-.selo i { font-style: normal; color: var(--verde); margin-right: 6px; }
 
-/* janela com print do app */
-.vitrine { margin: 36px auto 0; max-width: 1040px; padding: 10px; border-radius: 30px; }
-.vitrine img { border-radius: 22px; width: 100%; }
+/* palco: o app de verdade rodando dentro do site */
+#demo { scroll-margin-top: 90px; padding-top: 56px; }
+.aviso-demo { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--sutil); font-size: 14.5px; margin-bottom: 18px; flex-wrap: wrap; }
+.aviso-demo .vivo { display: inline-flex; align-items: center; gap: 7px; color: var(--texto); font-weight: 600; }
+.aviso-demo .vivo i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.6); animation: pulso 2s infinite; }
+@keyframes pulso { 70% { box-shadow: 0 0 0 8px rgba(48, 209, 88, 0); } 100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); } }
+.perspectiva { perspective: 1800px; }
+.palco { position: relative; max-width: min(1120px, calc((100vh - 230px) * 1.512)); min-width: min(100%, 640px); margin: 0 auto; padding: 10px; border-radius: 32px; transform-origin: 50% 0; will-change: transform; }
+.tela-app { position: relative; aspect-ratio: 1240 / 820; border-radius: 22px; overflow: hidden; background: #0d0f16; }
+.tela-app img.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tela-app iframe { position: absolute; left: 0; top: 0; width: 1240px; height: 820px; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .5s ease; background: transparent; }
+.tela-app.pronta iframe { opacity: 1; }
+.tela-app.trocando iframe { opacity: 0; }
+/* cursor do tour */
+.cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; z-index: 3; pointer-events: none; opacity: 0; transition: transform .75s cubic-bezier(.45, .05, .2, 1), opacity .3s; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); }
+.cursor.visivel { opacity: 1; }
+.cursor::after { content: ""; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: rgba(100, 210, 255, 0.45); transform: scale(0); opacity: 0; }
+.cursor.clique::after { animation: clique .5s ease-out; }
+@keyframes clique { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+/* dica sobre o palco */
+.dica { position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 8px); z-index: 4; padding: 9px 16px; border-radius: 999px; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.palco:hover .dica.mostrar { opacity: 1; transform: translate(-50%, 0); }
+.controle { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 999px; font-size: 14px; }
+.palco.no-controle .controle { display: flex; }
+.palco.no-controle .dica { display: none; }
+
+/* passos do tour */
+.passeio { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; width: fit-content; max-width: 100%; margin: 22px auto 0; padding: 5px; border-radius: 999px; }
+.passeio button { position: relative; overflow: hidden; border: 0; background: none; color: var(--sutil); padding: 9px 16px; border-radius: 999px; font: 600 14px/1 var(--fonte); cursor: pointer; }
+.passeio button:hover { color: var(--texto); }
+.passeio button[aria-current="true"] { background: rgba(255, 255, 255, 0.1); color: var(--texto); }
+.passeio button i { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; opacity: 0; }
+.passeio button[aria-current="true"] i { opacity: 1; }
+.passeio button i::after { content: ""; position: absolute; inset: 0; background: var(--acento-claro); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.legenda { text-align: center; color: var(--sutil); margin: 16px auto 0; min-height: 52px; max-width: 620px; font-size: 16px; transition: opacity .25s; }
+.legenda b { color: var(--texto); font-weight: 600; }
+.botoes-demo { display: flex; justify-content: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 
 /* seções */
-section { padding: 90px 0 0; }
-.titulo-sec { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+section { padding: 110px 0 0; scroll-margin-top: 70px; }
+.titulo-sec { text-align: center; max-width: 700px; margin: 0 auto 44px; }
 .titulo-sec small { color: var(--acento-claro); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; }
-.titulo-sec h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; line-height: 1.12; margin-top: 8px; }
-.titulo-sec p { color: var(--sutil); margin-top: 12px; font-size: 17px; }
+.titulo-sec h2 { font-size: clamp(30px, 4vw, 46px); letter-spacing: -0.035em; line-height: 1.08; margin-top: 8px; }
+.titulo-sec p { color: var(--sutil); margin-top: 14px; font-size: 17.5px; }
 
-.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.cartao { border-radius: var(--raio); padding: 26px 24px; }
-.cartao .ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: rgba(10, 132, 255, 0.16); color: var(--acento-claro); margin-bottom: 16px; }
-.cartao .ico svg { width: 22px; height: 22px; }
-.cartao h3 { font-size: 18px; letter-spacing: -0.015em; margin-bottom: 6px; }
-.cartao p { color: var(--sutil); font-size: 15px; }
+/* recursos em mosaico, cada um com sua animação */
+.mosaico { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.bloco { border-radius: 26px; padding: 26px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.bloco h3 { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 6px; }
+.bloco p { color: var(--sutil); font-size: 15px; }
+.bloco .cena { margin-top: 22px; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 170px; }
+.l4 { grid-column: span 4; } .l3 { grid-column: span 3; } .l2 { grid-column: span 2; }
 
-/* galeria de telas */
-.abas { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; width: fit-content; margin: 0 auto 22px; padding: 4px; border-radius: 999px; }
-.abas button { border: 0; background: none; color: var(--sutil); padding: 9px 18px; border-radius: 999px; font: 600 14.5px/1 inherit; font-family: inherit; cursor: pointer; }
-.abas button:hover { color: var(--texto); }
-.abas button[aria-selected="true"] { background: rgba(255, 255, 255, 0.12); color: var(--texto); }
-.tela { max-width: 1040px; margin: 0 auto; padding: 10px; border-radius: 30px; }
-.tela img { border-radius: 22px; width: 100%; aspect-ratio: 1240 / 820; object-fit: cover; }
-.legenda { text-align: center; color: var(--sutil); margin-top: 16px; min-height: 26px; }
+/* diagnóstico: itens conferidos um a um */
+.checa { display: grid; gap: 8px; padding: 0; }
+.checa li { list-style: none; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14.5px; opacity: 0.25; transform: translateY(6px); transition: opacity .4s, transform .4s; }
+.checa li.on { opacity: 1; transform: none; }
+.checa li span { flex: 1; }
+.checa li em { font-style: normal; color: var(--sutil); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.checa .m { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; transition: background .3s, color .3s; }
+.checa .ok { background: rgba(48, 209, 88, 0.18); color: var(--verde); }
+.checa .av { background: rgba(255, 159, 10, 0.2); color: var(--laranja); }
+.checa .corrigindo em { color: var(--acento-claro); }
 
-/* sem medo */
+/* modo jogo: o jogo sobe, o resto desce */
+.processos { display: grid; gap: 10px; }
+.proc { display: grid; grid-template-columns: 118px 1fr 52px; align-items: center; gap: 12px; font-size: 13.5px; }
+.proc b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proc .barra-p { height: 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.proc .barra-p i { display: block; height: 100%; border-radius: 6px; background: rgba(255, 255, 255, 0.28); width: var(--w); transition: width 1.1s cubic-bezier(.3, .7, .2, 1), background .6s; }
+.proc.jogo .barra-p i { background: var(--acento); }
+.proc small { color: var(--sutil); text-align: right; font-variant-numeric: tabular-nums; }
+.estado-jogo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; color: var(--sutil); }
+.chave { width: 42px; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); position: relative; transition: background .3s; flex: none; }
+.chave::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .3s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.ligado .chave { background: var(--verde); }
+.ligado .chave::after { transform: translateX(16px); }
+.estado-jogo b { color: var(--texto); font-weight: 600; }
+
+/* overlay: cena de jogo genérica com a pastilha de FPS real */
+.jogo-falso { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; background:
+  radial-gradient(120% 90% at 70% 110%, rgba(255, 170, 90, 0.35), transparent 60%),
+  radial-gradient(80% 70% at 20% 100%, rgba(120, 90, 60, 0.6), transparent 70%),
+  linear-gradient(180deg, #27354a 0%, #4a5568 45%, #6b5b45 46%, #3c3226 100%); }
+.jogo-falso::before { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); background:
+  linear-gradient(#7CFC00, #7CFC00) center / 2px 7px no-repeat, linear-gradient(#7CFC00, #7CFC00) center / 7px 2px no-repeat; opacity: .9; }
+.radar { position: absolute; left: 10px; top: 10px; width: 26%; aspect-ratio: 1; border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.35); display: grid; place-items: center; font-size: 11px; color: rgba(255, 255, 255, 0.7); background: rgba(0, 0, 0, 0.18); }
+.jogo-falso iframe { position: absolute; right: 6px; top: 6px; width: 130px; height: 56px; border: 0; background: transparent; color-scheme: dark; }
+
+/* drivers: varredura */
+.drv { display: grid; gap: 8px; position: relative; }
+.drv div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14px; }
+.drv small { color: var(--sutil); font-size: 12.5px; }
+.drv .s { grid-row: span 2; align-self: center; font-size: 12.5px; font-weight: 600; color: var(--verde); background: rgba(48, 209, 88, 0.14); padding: 4px 10px; border-radius: 999px; opacity: 0; transition: opacity .4s; }
+.drv .on .s { opacity: 1; }
+.varre { position: absolute; left: 0; right: 0; height: 40px; top: -40px; background: linear-gradient(180deg, transparent, rgba(100, 210, 255, 0.18), transparent); pointer-events: none; }
+.varrendo .varre { animation: varre 2.2s ease-in-out; }
+@keyframes varre { to { top: 100%; } }
+
+/* config do pro: mira */
+.mira-cena { display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: center; }
+.mira { width: 110px; height: 110px; border-radius: 20px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--linha); position: relative; }
+.mira i { position: absolute; background: #3cff7a; border-radius: 1px; transition: all .7s cubic-bezier(.3, .7, .2, 1); }
+.mira i:nth-child(1), .mira i:nth-child(2) { width: var(--esp, 3px); height: var(--tam, 14px); left: calc(50% - var(--esp, 3px) / 2); }
+.mira i:nth-child(1) { bottom: calc(50% + var(--vao, 6px)); }
+.mira i:nth-child(2) { top: calc(50% + var(--vao, 6px)); }
+.mira i:nth-child(3), .mira i:nth-child(4) { height: var(--esp, 3px); width: var(--tam, 14px); top: calc(50% - var(--esp, 3px) / 2); }
+.mira i:nth-child(3) { right: calc(50% + var(--vao, 6px)); }
+.mira i:nth-child(4) { left: calc(50% + var(--vao, 6px)); }
+.valores { display: grid; gap: 6px; font-size: 13.5px; }
+.valores div { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
+.valores span { color: var(--sutil); }
+.valores b { font-weight: 600; font-variant-numeric: tabular-nums; transition: color .4s; }
+.valores b.mudou { color: var(--acento-claro); }
+
+/* ajustes que voltam */
+.ajustes-cena { display: grid; gap: 8px; }
+.aj { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14px; }
+.aj span:first-child { flex: 1; }
+.desfazer { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 12px; font-size: 13px; color: var(--sutil); padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); transition: background .3s, color .3s; }
+.desfazer.ativo { background: rgba(10, 132, 255, 0.22); color: var(--texto); }
+
+/* internet: arco */
+.arco-cena { display: flex; align-items: center; gap: 18px; }
+.arco { width: 130px; flex: none; }
+.arco path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.arco .t { stroke: rgba(255, 255, 255, 0.08); }
+.arco .v { stroke: var(--acento); transition: stroke-dashoffset .12s linear; }
+.arco text { fill: var(--texto); font: 700 22px "Segoe UI Variable Display", "Segoe UI", -apple-system, system-ui, sans-serif; text-anchor: middle; }
+.arco text.u { fill: var(--sutil); font-size: 10px; font-weight: 600; }
+.medidas { display: grid; gap: 6px; font-size: 13.5px; flex: 1; }
+.medidas div { display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
+.medidas span { color: var(--sutil); }
+.medidas b { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* resultado medido */
+.resultado { border-radius: 30px; padding: 42px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 42px; align-items: center; }
+.resultado h3 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.03em; line-height: 1.1; }
+.resultado p { color: var(--sutil); margin-top: 12px; }
+.ganho { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 22px; }
+.ganho .num { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; color: var(--acento-claro); line-height: 1; font-variant-numeric: tabular-nums; }
+.ganho span { color: var(--sutil); }
+.barras { display: grid; gap: 22px; }
+.barra-r small { display: flex; justify-content: space-between; color: var(--sutil); font-size: 14px; margin-bottom: 8px; }
+.barra-r small b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.trilho { height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.trilho i { display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; height: 100%; width: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.18); font: 700 17px/1 var(--fonte-titulo); font-style: normal; font-variant-numeric: tabular-nums; transition: width 1.4s cubic-bezier(.3, .7, .2, 1); white-space: nowrap; }
+.trilho.depois i { background: var(--acento); }
+.nota { color: var(--fraco); font-size: 13px; margin-top: 4px; }
+
+/* segurança */
 .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.lista { list-style: none; padding: 0; display: grid; gap: 14px; margin-top: 14px; }
+.cartao { border-radius: var(--raio); padding: 28px 26px; }
+.cartao h3 { font-size: 19px; letter-spacing: -0.015em; }
+.lista { list-style: none; padding: 0; display: grid; gap: 14px; margin-top: 16px; }
 .lista li { display: flex; gap: 12px; color: var(--sutil); font-size: 15.5px; }
 .lista li b { color: var(--texto); font-weight: 600; }
 .lista .m { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-top: 1px; }
@@ -124,30 +253,56 @@ section { padding: 90px 0 0; }
 .lista .nao { background: rgba(255, 255, 255, 0.08); color: var(--sutil); }
 
 /* instalar */
-.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: p; }
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .passo { border-radius: var(--raio); padding: 26px 24px; }
 .passo .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-weight: 700; margin-bottom: 14px; }
 .passo h3 { font-size: 17.5px; margin-bottom: 6px; }
 .passo p { color: var(--sutil); font-size: 15px; }
-.passo kbd { font: 600 13px/1 inherit; font-family: inherit; padding: 3px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.1); color: var(--texto); white-space: nowrap; }
+.passo kbd { font: 600 13px/1 var(--fonte); padding: 3px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.1); color: var(--texto); white-space: nowrap; }
+
+/* perguntas */
+.perguntas { max-width: 780px; margin: 0 auto; display: grid; gap: 10px; }
+.perguntas details { border-radius: 18px; padding: 0 22px; }
+.perguntas summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 16.5px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.perguntas summary::-webkit-details-marker { display: none; }
+.perguntas summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--sutil); transition: transform .25s; }
+.perguntas details[open] summary::after { transform: rotate(45deg); }
+.perguntas details p { color: var(--sutil); padding: 0 0 18px; font-size: 15.5px; }
 
 /* chamada final */
-.final { border-radius: 30px; padding: 54px 30px; text-align: center; }
-.final h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; }
+.final { border-radius: 30px; padding: 58px 30px; text-align: center; }
+.final img { width: 120px; margin: 0 auto 18px; filter: drop-shadow(0 12px 28px rgba(10, 132, 255, 0.35)); }
+.final h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.035em; }
 .final p { color: var(--sutil); margin-top: 10px; }
 
 footer { padding: 60px 0 40px; text-align: center; color: var(--sutil); font-size: 13.5px; }
 footer p + p { margin-top: 6px; }
 footer a { color: var(--acento-claro); }
 
+@media (max-width: 960px) {
+  .mosaico { grid-template-columns: 1fr 1fr; }
+  .l4, .l3, .l2 { grid-column: span 2; }
+  .resultado { grid-template-columns: 1fr; padding: 30px 24px; gap: 28px; }
+}
 @media (max-width: 860px) {
-  .grade, .passos, .duas { grid-template-columns: 1fr; }
+  .passos, .duas { grid-template-columns: 1fr; }
   .barra nav { display: none; }
   .barra .btn { margin-left: auto; }
-  .heroi { padding-top: 56px; }
+  .heroi { padding-top: 48px; }
+  .palco { padding: 6px; border-radius: 22px; }
+  .tela-app { border-radius: 16px; }
+  .passeio { border-radius: 22px; }
+  .passeio button { padding: 8px 12px; font-size: 13px; }
+}
+@media (max-width: 700px) {
+  /* no celular a janela fica pequena demais para clicar: só assiste */
+  .tela-app iframe { pointer-events: none; }
+  .dica, #abrir-cheia { display: none !important; }
+  .bloco { padding: 22px; }
+  .proc { grid-template-columns: 96px 1fr 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .surge { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .surge { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
   .surge.visto { opacity: 1; transform: none; }
 }
 </style>
@@ -159,10 +314,11 @@ footer a { color: var(--acento-claro); }
   <div class="barra vidro">
     <a class="marca" href="#"><img src="img/logo.png" alt=""><span>HM Boost</span></a>
     <nav>
+      <a href="#demo">Experimentar</a>
       <a href="#recursos">Recursos</a>
-      <a href="#telas">Telas</a>
+      <a href="#resultado">Resultado</a>
       <a href="#seguro">Segurança</a>
-      <a href="#instalar">Como instalar</a>
+      <a href="#instalar">Instalar</a>
     </nav>
     <a class="btn primario mini baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">Baixar</a>
   </div>
@@ -171,6 +327,7 @@ footer a { color: var(--acento-claro); }
 <main>
   <div class="heroi miolo">
     <img class="logo" src="img/logo.png" alt="HM Boost">
+    <div><span class="etiqueta vidro"><b>Grátis</b>Em português · Windows 10 e 11</span></div>
     <h1>Windows no ponto<br><span>para jogar.</span></h1>
     <p class="sub">O HM Boost olha as peças do seu PC, diz o que está fora do lugar e arruma. Cada ajuste é explicado e dá para desfazer com um clique.</p>
     <div class="acoes">
@@ -178,15 +335,32 @@ footer a { color: var(--acento-claro); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         Baixar para Windows
       </a>
-      <a class="btn vidro grande" href="#telas">Ver as telas</a>
+      <a class="btn vidro grande" href="#demo">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        Experimentar aqui
+      </a>
     </div>
     <p class="info-baixar" id="info-baixar">Grátis · Windows 10 e 11 (64 bits)</p>
-    <div class="selos">
-      <span class="selo vidro"><i>✓</i>Atualiza sozinho</span>
-      <span class="selo vidro"><i>✓</i>Tudo volta ao original</span>
-      <span class="selo vidro"><i>✓</i>Drivers só do fabricante</span>
+
+    <div id="demo">
+      <p class="aviso-demo"><span class="vivo"><i></i>Ao vivo</span>Não é vídeo: é o app de verdade, rodando aqui no navegador com dados de exemplo.</p>
+      <div class="perspectiva">
+        <div class="palco vidro" id="palco">
+          <div class="tela-app" id="tela-app">
+            <img class="poster" src="img/inicio.jpg" alt="" width="1600" height="1058">
+            <iframe id="app" title="Demonstração do HM Boost" src="demo/index.html#inicio" loading="eager"></iframe>
+            <svg class="cursor" id="cursor" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 3l15 9.2-6.6 1.4L10 20z" fill="#fff" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="dica vidro mostrar" id="dica">Clique em qualquer lugar para mexer você mesmo</div>
+          <div class="controle vidro">Você está no controle <button class="btn primario mini" id="retomar" type="button">Voltar ao tour</button></div>
+        </div>
+      </div>
+      <div class="passeio vidro" id="passeio" role="tablist" aria-label="Telas do tour"></div>
+      <p class="legenda" id="legenda"></p>
+      <div class="botoes-demo">
+        <a class="btn vidro mini" id="abrir-cheia" href="demo/index.html#inicio" target="_blank" rel="noopener">Abrir a demonstração em tela cheia</a>
+      </div>
     </div>
-    <div class="vitrine vidro surge"><img src="img/inicio.jpg" alt="Painel do HM Boost" width="1600" height="1058"></div>
   </div>
 
   <section id="recursos" class="miolo">
@@ -195,56 +369,126 @@ footer a { color: var(--acento-claro); }
       <h2>Tudo num lugar só, sem precisar entender de Windows.</h2>
       <p>Nada de mágica nem promessa de FPS em dobro: o ganho de verdade vem de configurar certo, e é isso que ele faz.</p>
     </div>
-    <div class="grade">
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>Diagnóstico</h3>
-        <p>Confere memória em XMP, taxa do monitor, placa de vídeo, driver e mais. O que dá para corrigir tem botão.</p>
+
+    <div class="mosaico">
+      <div class="bloco vidro l4 surge" data-anima="diag">
+        <h3>Diagnóstico que acha o problema</h3>
+        <p>Confere memória, monitor, placa de vídeo, driver e mais. O que dá para corrigir já vem com botão.</p>
+        <div class="cena">
+          <ul class="checa" id="checa">
+            <li><i class="m ok">✓</i><span>Memória no XMP (3200 MHz)</span><em>ok</em></li>
+            <li><i class="m ok">✓</i><span>Memória em canal duplo</span><em>ok</em></li>
+            <li data-corrige><i class="m av">!</i><span>Taxa do monitor</span><em>60 de 144 Hz</em></li>
+            <li><i class="m ok">✓</i><span>Driver da NVIDIA</span><em>em dia</em></li>
+            <li><i class="m ok">✓</i><span>Estabilidade do Windows</span><em>sem erros</em></li>
+          </ul>
+        </div>
       </div>
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
-        <h3>Ajustes que voltam</h3>
-        <p>Serviços, energia, rede, apps de fábrica e inicialização. O app guarda o original antes de mudar.</p>
-      </div>
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="0.8" fill="currentColor"/><circle cx="18" cy="13.5" r="0.8" fill="currentColor"/></svg></div>
+
+      <div class="bloco vidro l2 surge" data-anima="jogo">
         <h3>Modo Jogo</h3>
-        <p>Quando o jogo abre, ele ganha prioridade e o resto espera. Quando fecha, tudo volta sozinho.</p>
+        <p>Quando o jogo abre, o resto espera. Quando fecha, tudo volta sozinho.</p>
+        <div class="cena">
+          <div class="estado-jogo" id="estado-jogo"><span class="chave"></span><span id="estado-jogo-txt">Esperando um jogo</span></div>
+          <div class="processos">
+            <div class="proc jogo"><b>cs2.exe</b><span class="barra-p"><i style="--w:40%"></i></span><small>normal</small></div>
+            <div class="proc"><b>Discord</b><span class="barra-p"><i style="--w:55%"></i></span><small>normal</small></div>
+            <div class="proc"><b>OneDrive</b><span class="barra-p"><i style="--w:45%"></i></span><small>normal</small></div>
+          </div>
+        </div>
       </div>
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <h3>Teste de FPS</h3>
-        <p>Roda o mapa de benchmark do CS2 sem e com o boost e mostra a diferença real, medida no seu PC.</p>
+
+      <div class="bloco vidro l3 surge" data-anima="overlay">
+        <h3>Overlay de FPS que não atrapalha</h3>
+        <p>Só o número, no canto de cima à direita, longe do radar. Fora do jogo ele some.</p>
+        <div class="cena">
+          <div class="jogo-falso">
+            <div class="radar">radar livre</div>
+            <iframe title="Overlay de FPS do HM Boost" data-src="demo/index.html?overlay" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+        </div>
       </div>
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
-        <h3>Drivers oficiais</h3>
-        <p>Acha o driver certo da sua placa NVIDIA, AMD ou Intel direto no site do fabricante. Nada de site de terceiros.</p>
+
+      <div class="bloco vidro l3 surge" data-anima="drv">
+        <h3>Drivers direto do fabricante</h3>
+        <p>Vídeo, chipset e BIOS conferidos na NVIDIA, na AMD e na Intel, com a assinatura checada antes de instalar.</p>
+        <div class="cena">
+          <div class="drv" id="drv">
+            <span class="varre"></span>
+            <div><span>Placa de vídeo NVIDIA</span><span class="s">em dia</span><small>GeForce RTX 4060 · 621.47</small></div>
+            <div><span>Chipset AMD</span><span class="s">em dia</span><small>B550 · 8.11.26.148</small></div>
+            <div><span>Windows Update</span><span class="s">conferido</span><small>só o que é mais novo fica marcado</small></div>
+          </div>
+        </div>
       </div>
-      <div class="cartao vidro surge">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div>
+
+      <div class="bloco vidro l2 surge" data-anima="mira">
         <h3>Config de pro no CS2</h3>
-        <p>Teclas, mira e vídeo iguais aos do FalleN num clique, com sensibilidade ajustada ao seu mouse. O Desfazer põe tudo como estava.</p>
+        <p>Teclas, mira e vídeo do FalleN num clique. O Desfazer põe tudo como estava.</p>
+        <div class="cena">
+          <div class="mira-cena">
+            <div class="mira" id="mira"><i></i><i></i><i></i><i></i></div>
+            <div class="valores" id="valores">
+              <div><span>Sensibilidade</span><b data-a="2,50" data-d="1,10">2,50</b></div>
+              <div><span>Mouse</span><b data-a="800 DPI" data-d="800 DPI">800 DPI</b></div>
+              <div><span>Vídeo</span><b data-a="padrão" data-d="do pro">padrão</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloco vidro l2 surge" data-anima="aj">
+        <h3>Ajustes que voltam</h3>
+        <p>Antes de mudar, o app guarda como estava.</p>
+        <div class="cena">
+          <div class="ajustes-cena" id="ajustes-cena">
+            <div class="aj"><span>Captura da Game Bar</span><span class="chave"></span></div>
+            <div class="aj"><span>Apps no fundo</span><span class="chave"></span></div>
+            <div class="aj"><span>Mouse sem aceleração</span><span class="chave"></span></div>
+          </div>
+          <span class="desfazer" id="desfazer">↺ Desfazer tudo</span>
+        </div>
+      </div>
+
+      <div class="bloco vidro l2 surge" data-anima="net">
+        <h3>Internet medida de verdade</h3>
+        <p>Velocidade, ping até os servidores e a rede quando está cheia.</p>
+        <div class="cena">
+          <div class="arco-cena">
+            <svg class="arco" viewBox="0 0 120 92" aria-hidden="true">
+              <path class="t" d="M14 78a52 52 0 1 1 92 0"/>
+              <path class="v" id="arco-v" d="M14 78a52 52 0 1 1 92 0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+              <text x="60" y="62" id="arco-n">0</text><text class="u" x="60" y="77">Mbps</text>
+            </svg>
+            <div class="medidas">
+              <div><span>Ping</span><b id="net-ping">—</b></div>
+              <div><span>Rede cheia</span><b id="net-cheia">—</b></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="telas" class="miolo">
+  <section id="resultado" class="miolo">
     <div class="titulo-sec surge">
-      <small>POR DENTRO</small>
-      <h2>Bonito e direto ao ponto.</h2>
-      <p>Visual de vidro, tudo em português, e cada tela explica o que faz.</p>
+      <small>MEDIDO, NÃO PROMETIDO</small>
+      <h2>O app mede o seu PC antes e depois.</h2>
+      <p>O Teste de FPS roda o mesmo mapa de benchmark do CS2 sem e com o boost e mostra a diferença real. Este é o resultado no PC de quem fez o app.</p>
     </div>
-    <div class="abas vidro" role="tablist">
-      <button role="tab" aria-selected="true" data-img="inicio" data-txt="O Painel mostra o uso das peças e otimiza tudo com um botão.">Painel</button>
-      <button role="tab" aria-selected="false" data-img="diagnostico" data-txt="O Diagnóstico aponta o que está fora do padrão e corrige o que dá.">Diagnóstico</button>
-      <button role="tab" aria-selected="false" data-img="teste-fps" data-txt="O Teste de FPS mede o jogo sem e com o boost, na mesma cena.">Teste de FPS</button>
-      <button role="tab" aria-selected="false" data-img="drivers" data-txt="Drivers confere vídeo, chipset e BIOS direto com o fabricante.">Drivers</button>
-      <button role="tab" aria-selected="false" data-img="fallen" data-txt="Config do FalleN aplica teclas, mira e vídeo do pro, e desfaz quando quiser.">FalleN</button>
-      <button role="tab" aria-selected="false" data-img="overlay" data-txt="O overlay mostra só o FPS num canto, fora do radar, e some fora do jogo.">Overlay</button>
+    <div class="resultado vidro surge" id="resultado-caixa">
+      <div>
+        <h3>Config do FalleN no CS2</h3>
+        <p>Mesmo mapa de benchmark, mesmo PC, duas passadas de cada lado. Antes, já com o perfil "Para o seu PC". Depois, com a Config do FalleN aplicada.</p>
+        <div class="ganho"><span class="num" id="ganho-num">+0%</span><span>de FPS médio</span></div>
+      </div>
+      <div class="barras">
+        <div class="barra-r"><small><span>FPS médio · antes</span><b>perfil "Para o seu PC"</b></small><div class="trilho"><i data-w="76">281</i></div></div>
+        <div class="barra-r"><small><span>FPS médio · depois</span><b>+ Config do FalleN</b></small><div class="trilho depois"><i data-w="83">306</i></div></div>
+        <div class="barra-r"><small><span>1% low · antes → depois</span><b>126 → 131</b></small><div class="trilho depois"><i data-w="35.5">131</i></div></div>
+        <p class="nota">Ryzen 5 5500, RTX 4060 8 GB, 32 GB DDR4 3200, Windows 11. Cada PC é diferente: por isso o próprio app mede o seu.</p>
+      </div>
     </div>
-    <div class="tela vidro"><img id="tela-img" src="img/inicio.jpg" alt="Tela do HM Boost" width="1600" height="1058"></div>
-    <p class="legenda" id="tela-txt">O Painel mostra o uso das peças e otimiza tudo com um botão.</p>
   </section>
 
   <section id="seguro" class="miolo">
@@ -300,8 +544,23 @@ footer a { color: var(--acento-claro); }
     </div>
   </section>
 
+  <section id="perguntas" class="miolo">
+    <div class="titulo-sec surge">
+      <small>PERGUNTAS</small>
+      <h2>Ficou alguma dúvida?</h2>
+    </div>
+    <div class="perguntas surge">
+      <details class="vidro"><summary>É grátis mesmo?</summary><p>Sim. Não tem plano pago, cadastro nem propaganda dentro do app.</p></details>
+      <details class="vidro"><summary>Funciona no meu PC?</summary><p>Funciona no Windows 10 e no 11 de 64 bits, em PC de mesa e em notebook. O app lê as suas peças e só mostra o que faz sentido para elas.</p></details>
+      <details class="vidro"><summary>Pode dar problema com anticheat?</summary><p>O HM Boost não injeta nada no jogo e não mexe em anticheat. O único recurso que toca no CS2 é a Config do FalleN, que muda os mesmos arquivos de configuração que o próprio menu do jogo grava.</p></details>
+      <details class="vidro"><summary>E se eu não gostar de algum ajuste?</summary><p>Cada ajuste tem o seu Desfazer, e o botão "Desfazer tudo" volta todos de uma vez. Antes de otimizar, o app também pode criar um ponto de restauração do Windows.</p></details>
+      <details class="vidro"><summary>Vai dobrar o meu FPS?</summary><p>Não, e desconfie de quem promete isso. O ganho de verdade vem de configurar certo (memória, monitor, driver e as opções do jogo), e o Teste de FPS mostra quanto mudou no seu PC.</p></details>
+    </div>
+  </section>
+
   <section class="miolo">
     <div class="final vidro surge">
+      <img src="img/logo.png" alt="">
       <h2>Pronto para jogar melhor?</h2>
       <p id="info-final">Grátis, em português, e tudo volta ao original quando você quiser.</p>
       <div class="acoes">
@@ -316,11 +575,15 @@ footer a { color: var(--acento-claro); }
 
 <footer class="miolo">
   <p>HM Boost · otimizador de Windows para jogos</p>
+  <p>A demonstração usa dados de exemplo e não mexe no seu computador.</p>
   <p>Config do FalleN usa as configurações que ele divulga publicamente. O HM Boost não tem ligação com o jogador nem com a Valve.</p>
   <p><a href="https://github.com/lojapromax00-arch/hm-boost-download/releases">Todas as versões</a></p>
 </footer>
 
 <script>
+const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // Pega a versão mais nova direto do GitHub, para o botão baixar o instalador na hora.
 // Se o GitHub não responder, o botão continua levando à página da versão mais nova.
 fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases/latest")
@@ -332,22 +595,338 @@ fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases
     const ver = String(rel.tag_name || "").replace(/^v/, "");
     const mb = (exe.size / 1048576).toFixed(1).replace(".", ",");
     const data = new Date(rel.published_at).toLocaleDateString("pt-BR");
-    document.getElementById("info-baixar").innerHTML = `Versão <b>${ver}</b> · ${mb} MB · ${data} · Grátis · Windows 10 e 11 (64 bits)`;
+    document.getElementById("info-baixar").innerHTML = `Versão <b>${ver}</b> · ${mb} MB · ${data} · Windows 10 e 11 (64 bits)`;
   })
   .catch(() => {});
 
-// Galeria de telas
-const abas = document.querySelectorAll(".abas button");
-const img = document.getElementById("tela-img"), txt = document.getElementById("tela-txt");
-abas.forEach((b) => b.addEventListener("click", () => {
-  abas.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-  img.src = `img/${b.dataset.img}.jpg`; img.alt = b.textContent; txt.textContent = b.dataset.txt;
-}));
-abas.forEach((b) => { const i = new Image(); i.src = `img/${b.dataset.img}.jpg`; });
+/* ───────────── Demonstração ao vivo ───────────── */
+const telaApp = document.getElementById("tela-app");
+const frame = document.getElementById("app");
+const palco = document.getElementById("palco");
+const cursor = document.getElementById("cursor");
+const passeio = document.getElementById("passeio");
+const legenda = document.getElementById("legenda");
+const LARG = 1240;
 
-// Entrada suave ao rolar
-const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); obs.unobserve(e.target); } }), { threshold: 0.12 });
-document.querySelectorAll(".surge").forEach((el) => obs.observe(el));
+// A janela do app tem 1240 px de largura: aqui ela é reduzida para caber no palco.
+let escala = 1;
+new ResizeObserver(() => {
+  escala = telaApp.clientWidth / LARG;
+  frame.style.transform = `scale(${escala})`;
+}).observe(telaApp);
+
+// Cada tela do tour: o que dizer e o que o "cursor" faz nela.
+const TOUR = [
+  { id: "inicio", nome: "Painel", txt: "<b>Um clique otimiza o PC inteiro.</b> Antes, o app cria um ponto de restauração.",
+    passos: [["espera", 1200], ["clica", "Otimizar agora"], ["espera", 500], ["clica", "Otimizar", "modal"], ["espera", 4300], ["clica", "Fechar", "modal"], ["espera", 900]] },
+  { id: "diagnostico", nome: "Diagnóstico", txt: "<b>Ele acha o que está fora do lugar</b>, como o monitor preso em 60 Hz, e corrige na hora.",
+    passos: [["espera", 1500], ["clica", "Corrigir"], ["espera", 1700], ["clica", "Manter", "modal"], ["espera", 2200]] },
+  { id: "internet", nome: "Internet", txt: "<b>Velocidade, ping e a rede cheia</b>, medidos do jeito dos testes de internet.",
+    passos: [["espera", 900], ["clica", "Iniciar"], ["espera", 7000]] },
+  { id: "fallen", nome: "Config do FalleN", txt: "<b>Teclas, mira e vídeo do pro no CS2</b>, com a sensibilidade ajustada ao seu mouse.",
+    passos: [["espera", 1300], ["clica", "Aplicar config do FalleN"], ["espera", 600], ["clica", "Aplicar", "modal"], ["espera", 2800]] },
+  { id: "drivers", nome: "Drivers", txt: "<b>Vídeo, chipset e BIOS</b> conferidos direto na NVIDIA, na AMD e na Intel.",
+    passos: [["espera", 1800], ["rola", 360], ["espera", 2600], ["rola", -360], ["espera", 600]] },
+  { id: "modo-jogo", nome: "Modo Jogo", txt: "<b>Quando o jogo abre, o resto espera.</b> Quando fecha, tudo volta sozinho.",
+    passos: [["espera", 1800], ["rola", 300], ["espera", 2400]] },
+];
+const duracao = (t) => t.passos.reduce((s, [tipo, v]) => s + (tipo === "espera" ? v : 900), 0);
+
+const chips = TOUR.map((t, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("role", "tab"); b.innerHTML = `${t.nome}<i></i>`;
+  b.addEventListener("click", () => { assumir(false); irPara(i, true); });
+  passeio.append(b);
+  return b;
+});
+
+let rodada = 0;        // muda quando o tour é interrompido ou recomeça, para a rodada velha parar
+let atual = 0;
+let parado = false;    // usuário mexendo, ou palco fora da tela
+let foraDaTela = false;
+let pronto = false;
+
+const doc = () => frame.contentDocument;
+const visivel = (el) => el && el.offsetParent !== null;
+
+function acharBotao(texto, ondeModal) {
+  const d = doc(); if (!d) return null;
+  const base = ondeModal ? [...d.querySelectorAll(".caixa")].filter(visivel).pop() : d.getElementById("pagina");
+  if (!base) return null;
+  return [...base.querySelectorAll("button")].find((b) => visivel(b) && b.textContent.trim() === texto && !b.disabled) || null;
+}
+
+// Espera que só corre quando o tour não está pausado; sai se a rodada mudou.
+async function esperar(ms, r, aoAndar) {
+  let feito = 0;
+  while (feito < ms) {
+    if (r !== rodada) throw 0;
+    await pausa(100);
+    if (!parado && !foraDaTela && !document.hidden) { feito += 100; aoAndar?.(100); }
+  }
+}
+
+function moverCursor(el) {
+  const ret = el.getBoundingClientRect();
+  const x = (ret.left + ret.width / 2) * escala, y = (ret.top + ret.height / 2) * escala;
+  cursor.style.transform = `translate(${x - 5}px, ${y - 3}px)`;
+  cursor.classList.add("visivel");
+}
+
+function ajustarApp() {
+  // Dentro do site o app não "dorme" quando perde o foco, mas o fundo animado fica parado para não pesar.
+  const d = doc(); if (!d) return;
+  const html = d.documentElement;
+  const acordar = () => { if (html.classList.contains("parado")) html.classList.remove("parado"); };
+  new MutationObserver(acordar).observe(html, { attributes: true, attributeFilter: ["class"] });
+  acordar();
+  const st = d.createElement("style");
+  st.textContent = "#fundo i{animation-play-state:paused!important} #janela{pointer-events:none}";
+  d.head.append(st);
+  // O rodapé do app diz "Simulação" fora do Windows; aqui o certo é "Demonstração".
+  const rodape = d.getElementById("rodape");
+  const trocar = () => rodape?.querySelectorAll(".estado").forEach((e) => {
+    const t = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim() === "Simulação");
+    if (t) { t.textContent = "Demonstração"; e.title = "Dados de exemplo: nada é alterado no seu computador."; }
+  });
+  if (rodape) { new MutationObserver(trocar).observe(rodape, { childList: true, subtree: true }); trocar(); }
+  // Clique de verdade dentro do app = a pessoa assumiu o controle.
+  d.addEventListener("pointerdown", (e) => { if (e.isTrusted) assumir(true); }, true);
+  d.addEventListener("wheel", (e) => { if (e.isTrusted) assumir(true); }, { capture: true, passive: true });
+}
+
+frame.addEventListener("load", async () => {
+  ajustarApp();
+  await pausa(450);
+  telaApp.classList.add("pronta");
+  telaApp.classList.remove("trocando");
+  pronto = true;
+});
+
+async function recarregar() {
+  telaApp.classList.add("trocando");
+  cursor.classList.remove("visivel");
+  await pausa(450);
+  pronto = false;
+  frame.src = "demo/index.html?r=" + Date.now() + "#inicio";
+  while (!pronto) await pausa(100);
+}
+
+function marcarChip(i, p) {
+  chips.forEach((c, j) => {
+    c.setAttribute("aria-current", String(j === i));
+    if (j !== i) c.querySelector("i").style.setProperty("--p", 0);
+  });
+  if (i >= 0) chips[i].querySelector("i").style.setProperty("--p", p);
+}
+
+async function rodarTela(i, r) {
+  const t = TOUR[i];
+  atual = i;
+  const total = duracao(t);
+  let andou = 0;
+  const progresso = (ms) => { andou += ms; marcarChip(i, Math.min(1, andou / total)); };
+  marcarChip(i, 0);
+  legenda.style.opacity = 0;
+  await pausa(180);
+  legenda.innerHTML = t.txt;
+  legenda.style.opacity = 1;
+  const d = doc();
+  d.querySelector(`#menu button[data-id="${t.id}"]`)?.click();
+  for (const [tipo, v, onde] of t.passos) {
+    if (tipo === "espera") await esperar(v, r, progresso);
+    else if (tipo === "rola") { doc().getElementById("pagina")?.scrollBy({ top: v, behavior: "smooth" }); await esperar(900, r, progresso); }
+    else if (tipo === "clica") {
+      const alvo = acharBotao(v, onde === "modal");
+      if (!alvo) { await esperar(900, r, progresso); continue; }
+      moverCursor(alvo);
+      await esperar(780, r, progresso);
+      cursor.classList.remove("clique"); void cursor.getBoundingClientRect(); cursor.classList.add("clique");
+      if (r !== rodada) throw 0;
+      alvo.click();
+      await esperar(120, r, progresso);
+    }
+  }
+}
+
+async function tour(inicio, r) {
+  try {
+    while (!pronto) await pausa(100);
+    let i = inicio;
+    for (;;) {
+      await rodarTela(i, r);
+      i++;
+      if (i >= TOUR.length) { i = 0; await recarregar(); if (r !== rodada) return; }
+    }
+  } catch { /* rodada interrompida */ }
+}
+
+async function irPara(i, recomecar) {
+  const r = ++rodada;
+  parado = false;
+  palco.classList.remove("no-controle");
+  if (recomecar) { cursor.classList.remove("visivel"); fecharModais(); }
+  tour(i, r);
+}
+
+function fecharModais() {
+  const d = doc(); if (!d) return;
+  d.querySelectorAll(".caixa").forEach((c) => {
+    const b = [...c.querySelectorAll("button")].find((x) => /Cancelar|Fechar|Voltar|Manter/.test(x.textContent));
+    b?.click();
+  });
+}
+
+function assumir(pelaPessoa) {
+  if (!pelaPessoa) return;
+  if (palco.classList.contains("no-controle")) return;
+  rodada++;
+  parado = true;
+  palco.classList.add("no-controle");
+  cursor.classList.remove("visivel");
+  marcarChip(-1, 0);
+  legenda.innerHTML = "<b>Fique à vontade:</b> clique no menu da esquerda para ver qualquer tela. Nada aqui mexe no seu computador.";
+}
+
+document.getElementById("retomar").addEventListener("click", async () => {
+  palco.classList.remove("no-controle");
+  await recarregar();
+  irPara(0, false);
+});
+
+// O tour só anda com o palco na tela.
+new IntersectionObserver(([e]) => { foraDaTela = !e.isIntersecting; }, { threshold: 0.25 }).observe(palco);
+
+if (calmo) {
+  // Sem animação automática: mostra o Painel e deixa a pessoa escolher a tela.
+  marcarChip(0, 0);
+  legenda.innerHTML = TOUR[0].txt;
+  chips.forEach((c, i) => { c.onclick = () => { marcarChip(i, 0); legenda.innerHTML = TOUR[i].txt; doc()?.querySelector(`#menu button[data-id="${TOUR[i].id}"]`)?.click(); }; });
+} else {
+  irPara(0, false);
+  // Janela inclinada que se endireita ao rolar, como uma vitrine.
+  const inclinar = () => {
+    const r = palco.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.75)));
+    const ang = (1 - p) * 16, esc = 0.93 + p * 0.07;
+    palco.style.transform = p >= 1 ? "none" : `rotateX(${ang.toFixed(2)}deg) scale(${esc.toFixed(3)})`;
+  };
+  addEventListener("scroll", () => requestAnimationFrame(inclinar), { passive: true });
+  addEventListener("resize", inclinar);
+  inclinar();
+}
+
+/* ───────────── Animações dos recursos ───────────── */
+const anima = {
+  async diag(el) {
+    const itens = [...el.querySelectorAll("#checa li")];
+    for (;;) {
+      itens.forEach((li) => { li.classList.remove("on", "corrigindo"); });
+      const c = el.querySelector("[data-corrige]");
+      c.querySelector(".m").className = "m av"; c.querySelector(".m").textContent = "!"; c.querySelector("em").textContent = "60 de 144 Hz";
+      for (const li of itens) { li.classList.add("on"); await pausa(420); }
+      await pausa(900);
+      c.classList.add("corrigindo"); c.querySelector("em").textContent = "corrigindo…";
+      await pausa(1100);
+      c.classList.remove("corrigindo");
+      c.querySelector(".m").className = "m ok"; c.querySelector(".m").textContent = "✓"; c.querySelector("em").textContent = "144 Hz";
+      await pausa(3600);
+    }
+  },
+  async jogo(el) {
+    const est = el.querySelector("#estado-jogo"), txt = el.querySelector("#estado-jogo-txt");
+    const [jogo, ...resto] = el.querySelectorAll(".proc");
+    const por = (p, w, s) => { p.querySelector("i").style.setProperty("--w", w); p.querySelector("small").textContent = s; };
+    for (;;) {
+      est.classList.remove("ligado"); txt.textContent = "Esperando um jogo";
+      por(jogo, "40%", "normal"); por(resto[0], "55%", "normal"); por(resto[1], "45%", "normal");
+      await pausa(2000);
+      est.classList.add("ligado"); txt.innerHTML = "<b>cs2.exe</b> aberto";
+      await pausa(500);
+      por(jogo, "94%", "alta"); por(resto[0], "16%", "baixa"); por(resto[1], "10%", "baixa");
+      await pausa(4200);
+    }
+  },
+  overlay(el) {
+    const f = el.querySelector("iframe");
+    if (!f.src) f.src = f.dataset.src;
+  },
+  async drv(el) {
+    const linhas = [...el.querySelectorAll("#drv > div")];
+    const caixa = el.querySelector("#drv");
+    for (;;) {
+      linhas.forEach((l) => l.classList.remove("on"));
+      caixa.classList.remove("varrendo"); void caixa.offsetWidth; caixa.classList.add("varrendo");
+      for (const l of linhas) { await pausa(650); l.classList.add("on"); }
+      await pausa(4200);
+    }
+  },
+  async mira(el) {
+    const m = el.querySelector("#mira"), vals = [...el.querySelectorAll("#valores b")];
+    for (;;) {
+      m.style.cssText = "--tam:16px;--vao:7px;--esp:3px";
+      vals.forEach((b) => { b.textContent = b.dataset.a; b.classList.remove("mudou"); });
+      await pausa(2200);
+      m.style.cssText = "--tam:8px;--vao:2px;--esp:2px";
+      vals.forEach((b) => { if (b.dataset.a !== b.dataset.d) { b.textContent = b.dataset.d; b.classList.add("mudou"); } });
+      await pausa(3600);
+    }
+  },
+  async aj(el) {
+    const ch = [...el.querySelectorAll(".aj")], des = el.querySelector("#desfazer");
+    for (;;) {
+      for (const c of ch) { await pausa(600); c.classList.add("ligado"); }
+      await pausa(1600);
+      des.classList.add("ativo");
+      await pausa(500);
+      ch.forEach((c) => c.classList.remove("ligado"));
+      await pausa(900);
+      des.classList.remove("ativo");
+      await pausa(1200);
+    }
+  },
+  async net(el) {
+    const v = el.querySelector("#arco-v"), n = el.querySelector("#arco-n"), ping = el.querySelector("#net-ping"), cheia = el.querySelector("#net-cheia");
+    for (;;) {
+      ping.textContent = "—"; cheia.textContent = "—";
+      for (let t = 0; t <= 1; t += 0.025) {
+        const mbps = Math.round(560 * (1 - Math.pow(1 - t, 3)) + (t > 0.3 ? (Math.random() - 0.5) * 24 : 0));
+        v.style.strokeDashoffset = 100 - Math.min(100, mbps / 7); n.textContent = Math.max(0, mbps);
+        await pausa(60);
+      }
+      ping.textContent = "9 ms"; await pausa(500); cheia.textContent = "+4 ms";
+      await pausa(3800);
+      for (let t = 1; t >= 0; t -= 0.05) { v.style.strokeDashoffset = 100 - (560 * t) / 7; n.textContent = Math.round(560 * t); await pausa(30); }
+    }
+  },
+};
+
+// Entrada suave ao rolar e animações que só começam quando aparecem.
+const visto = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("visto");
+  const qual = e.target.dataset.anima;
+  if (qual && !calmo) anima[qual](e.target);
+  else if (qual === "overlay") anima.overlay(e.target);
+  visto.unobserve(e.target);
+}), { threshold: 0.2 });
+document.querySelectorAll(".surge").forEach((el) => visto.observe(el));
+
+// Resultado: barras crescem e o número conta.
+new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return;
+  o.disconnect();
+  e.target.querySelectorAll(".trilho i").forEach((i) => { i.style.width = i.dataset.w + "%"; });
+  const alvo = 8.9, num = document.getElementById("ganho-num");
+  if (calmo) { num.textContent = "+8,9%"; return; }
+  const ini = performance.now();
+  const passo = (t) => {
+    const p = Math.min(1, (t - ini) / 1400), v = alvo * (1 - Math.pow(1 - p, 3));
+    num.textContent = "+" + v.toFixed(1).replace(".", ",") + "%";
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}, { threshold: 0.35 }).observe(document.getElementById("resultado-caixa"));
 </script>
 </body>
 </html>
