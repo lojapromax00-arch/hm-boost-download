@@ -42,10 +42,11 @@ ul { padding: 0; list-style: none; }
 /* fundo vivo: manchas azuis que andam devagar por trás do vidro */
 #fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--fundo); }
 #fundo { contain: strict; }
-#fundo i { position: absolute; border-radius: 50%; filter: blur(120px); will-change: transform; }
-#fundo i:nth-child(1) { width: 760px; height: 760px; left: -240px; top: -280px; background: rgba(10, 132, 255, 0.40); animation: deriva1 26s ease-in-out infinite alternate; }
-#fundo i:nth-child(2) { width: 860px; height: 860px; right: -320px; top: 20%; background: rgba(0, 88, 208, 0.40); animation: deriva2 32s ease-in-out infinite alternate; }
-#fundo i:nth-child(3) { width: 660px; height: 660px; left: 24%; bottom: -400px; background: rgba(50, 173, 230, 0.22); animation: deriva1 38s ease-in-out infinite alternate-reverse; }
+/* manchas de luz do fundo: o degradê já sai macio (igual a um círculo desfocado), sem filtro de desfoque, que pesava em toda a página */
+#fundo i { position: absolute; will-change: transform; }
+#fundo i:nth-child(1) { width: 1240px; height: 1240px; left: -480px; top: -520px; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.39) 22.6%, rgba(10, 132, 255, 0.336) 42%, rgba(10, 132, 255, 0.2) 61.3%, rgba(10, 132, 255, 0.064) 80.6%, rgba(10, 132, 255, 0)); animation: deriva1 26s ease-in-out infinite alternate; }
+#fundo i:nth-child(2) { width: 1340px; height: 1340px; right: -560px; top: calc(20% - 240px); background: radial-gradient(closest-side, rgba(0, 88, 208, 0.39) 28.4%, rgba(0, 88, 208, 0.336) 46.3%, rgba(0, 88, 208, 0.2) 64.2%, rgba(0, 88, 208, 0.064) 82.1%, rgba(0, 88, 208, 0)); animation: deriva2 32s ease-in-out infinite alternate; }
+#fundo i:nth-child(3) { width: 1140px; height: 1140px; left: calc(24% - 240px); bottom: -640px; background: radial-gradient(closest-side, rgba(50, 173, 230, 0.215) 15.8%, rgba(50, 173, 230, 0.185) 36.8%, rgba(50, 173, 230, 0.11) 57.9%, rgba(50, 173, 230, 0.035) 78.9%, rgba(50, 173, 230, 0)); animation: deriva1 38s ease-in-out infinite alternate-reverse; }
 @keyframes deriva1 { to { transform: translate(120px, 90px) scale(1.08); } }
 @keyframes deriva2 { to { transform: translate(-140px, -60px) scale(0.94); } }
 
@@ -79,7 +80,7 @@ header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
 .heroi-miolo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: center; gap: 48px; padding: 120px 0 90px; }
 /* cartões do app empilhados, cada um flutuando no seu ritmo */
 .heroi-lado { position: relative; display: grid; gap: 14px; }
-.heroi-lado::before { content: ""; position: absolute; inset: -18% -22%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.38), transparent); filter: blur(40px); }
+.heroi-lado::before { content: ""; position: absolute; inset: -18% -22%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.38), rgba(10, 132, 255, 0.12) 55%, transparent); }
 .heroi-lado > * { animation: sobe 1s cubic-bezier(.2, .8, .2, 1) both, boia 7s ease-in-out 1s infinite; }
 .heroi-lado > :nth-child(2) { animation-delay: .65s, 1.6s; animation-duration: 1s, 8.5s; }
 @keyframes boia { 50% { transform: translateY(-8px); } }
@@ -178,7 +179,7 @@ header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
 /* o app aparece deitado e se endireita conforme a página desce */
 .revela { padding-top: 40px; }
 .revela-cena { perspective: 1800px; max-width: 1060px; margin: 0 auto; position: relative; }
-.revela-cena::before { content: ""; position: absolute; left: 10%; right: 10%; top: 18%; bottom: -6%; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.45), transparent); filter: blur(60px); z-index: -1; opacity: var(--luz, 0.3); }
+.revela-cena::before { content: ""; position: absolute; left: 10%; right: 10%; top: 18%; bottom: -6%; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.45), rgba(10, 132, 255, 0.14) 55%, transparent); z-index: -1; opacity: var(--luz, 0.3); }
 .janela { border-radius: 26px; padding: 8px; transform-origin: 50% 0; transform: rotateX(var(--rx, 24deg)) scale(var(--sc, 0.88)); will-change: transform; }
 .janela img { border-radius: 19px; width: 100%; }
 
@@ -218,7 +219,8 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .capitulo.ativo p { transition-delay: .13s; }
 .presa { position: sticky; top: calc(50vh - 196px); height: 470px; }
 /* luz azul atrás da vitrine, que anda conforme a rolagem */
-.presa::before { content: ""; will-change: transform; position: absolute; inset: -12% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.08) 60%, transparent); filter: blur(50px); transform: translate(calc(sin(calc(var(--f, 0) * 1.4rad)) * 46px), calc(cos(calc(var(--f, 0) * 1.1rad)) * 30px)) scale(calc(1 + sin(calc(var(--f, 0) * 2.2rad)) * 0.08)); pointer-events: none; }
+/* brilho atrás das cenas: elemento próprio movido pela rolagem (mexer numa variável da .presa recalculava todas as cenas a cada quadro) */
+.presa-luz { will-change: transform; position: absolute; inset: -12% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.08) 60%, transparent); pointer-events: none; }
 /* bolinhas embaixo da vitrine: mostram em qual tela está e levam a outra */
 .pontos { position: absolute; z-index: 4; left: 0; right: 0; bottom: -44px; display: flex; justify-content: center; gap: 8px; }
 .pontos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); cursor: pointer; transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s; }
@@ -228,10 +230,10 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .vitrine.antes { transform: perspective(1400px) translateY(-44px) rotateX(-8deg) scale(0.94); }
 .vitrine.ativa { opacity: 1; transform: none; filter: none; }
 /* com movimento ligado, a troca acompanha o dedo: quem manda é a rolagem */
-.presa.rola .vitrine { transition: none; will-change: transform, opacity, filter; }
+.presa.rola .vitrine { transition: none; will-change: transform, opacity; filter: none; }
 .vitrine.cheia { padding: 0; }
 /* reflexo que passa pelo vidro quando a tela chega ao meio da roda */
-.vitrine::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.07) 44%, rgba(160, 220, 255, 0.13) 46%, rgba(255, 255, 255, 0.05) 48%, transparent 54%) no-repeat; background-size: 300% 100%; background-position: calc(var(--luz, 1) * 100%) 0; }
+.vitrine .reflexo { position: absolute; left: 0; top: 0; bottom: 0; width: 300%; z-index: 5; pointer-events: none; background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.07) 44%, rgba(160, 220, 255, 0.13) 46%, rgba(255, 255, 255, 0.05) 48%, transparent 54%); transform: translateX(-66.667%); will-change: transform; }
 .vitrine .rotulo { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sutil); font-weight: 600; margin-bottom: 18px; }
 .vitrine .rotulo { gap: 12px; }
 .vitrine .rotulo b { color: var(--texto); font-size: 15px; white-space: nowrap; }
@@ -282,12 +284,12 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .cs-mira i:nth-child(2) { width: 2px; height: var(--l); left: -1px; top: var(--g); }
 .cs-mira i:nth-child(3) { height: 2px; width: var(--l); top: -1px; right: var(--g); }
 .cs-mira i:nth-child(4) { height: 2px; width: var(--l); top: -1px; left: var(--g); }
-.pista .hz { position: absolute; z-index: 3; left: 10px; top: 10px; font: 700 13px/1 var(--fonte); padding: 5px 10px; border-radius: 999px; background: rgba(40, 24, 0, 0.55); color: var(--laranja); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: all .4s; font-variant-numeric: tabular-nums; }
-.pista.fluida .hz { background: rgba(0, 34, 12, 0.55); color: var(--verde); box-shadow: inset 0 0 0 1px rgba(48, 209, 88, 0.4); }
-.cs-fps { position: absolute; z-index: 3; right: 10px; top: 10px; font: 600 11.5px/1 var(--fonte); padding: 6px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pista .hz { position: absolute; z-index: 3; left: 10px; top: 10px; font: 700 13px/1 var(--fonte); padding: 5px 10px; border-radius: 999px; background: rgba(30, 18, 0, 0.72); color: var(--laranja); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.35); transition: all .4s; font-variant-numeric: tabular-nums; }
+.pista.fluida .hz { background: rgba(0, 26, 9, 0.72); color: var(--verde); box-shadow: inset 0 0 0 1px rgba(48, 209, 88, 0.4); }
+.cs-fps { position: absolute; z-index: 3; right: 10px; top: 10px; font: 600 11.5px/1 var(--fonte); padding: 6px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: rgba(255, 255, 255, 0.8); }
 .cs-fps b { color: #fff; font-variant-numeric: tabular-nums; }
 /* cada risquinho é um quadro novo na tela: em 60 Hz acendem 15 de 36, em 144 Hz todos */
-.quadros { position: absolute; z-index: 3; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.quadros { position: absolute; z-index: 3; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.62); }
 .quadros small { flex: none; margin-right: 6px; font: 600 10.5px/1 var(--fonte); color: rgba(255, 255, 255, 0.75); }
 .quadros i { flex: none; width: 4px; height: 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
 .pista.pisca .cs-tela, .pista.pisca .cs-mira { opacity: 0; }
@@ -644,6 +646,7 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .final img { width: 130px; margin: 0 auto 18px; filter: drop-shadow(0 12px 28px rgba(10, 132, 255, 0.4)); animation: flutua 6s ease-in-out infinite; }
 .final h2 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -0.04em; }
 .final p { color: var(--sutil); margin-top: 10px; font-size: 17px; }
+.final .acoes { justify-content: center; }
 
 footer { padding: 64px 0 40px; text-align: center; color: var(--sutil); font-size: 13.5px; }
 footer p + p { margin-top: 6px; }
@@ -696,7 +699,7 @@ footer a { color: var(--acento-claro); }
   .mj-lista { gap: 6px; }
   .mj-lista .linha-v { padding: 7px 10px; font-size: 13px; }
   .mira-caixa { height: 54px; }
-  .presa::before { inset: -6% 0; transform: none; }
+  .presa-luz { inset: -6% 0; transform: none !important; }
   .v-jogo .mj-lista .linha-v:nth-child(4) { display: none; }
   .mj-cpu { margin-top: 10px; }
   .fl li { padding: 7px 12px; font-size: 13px; }
@@ -948,7 +951,7 @@ footer a { color: var(--acento-claro); }
           </div>
         </div>
 
-      <div class="presa" id="presa">
+      <div class="presa" id="presa"><i class="presa-luz" id="presa-luz" aria-hidden="true"></i>
         <div class="pontos" id="pontos"><button aria-label="Perfis"></button><button aria-label="Diagnóstico"></button><button aria-label="Modo Jogo"></button><button aria-label="Teste de FPS"></button><button aria-label="Config do FalleN"></button><button aria-label="Overlay"></button><button aria-label="Relatório da partida"></button><button aria-label="Drivers"></button></div>
         <div class="vitrine vidro" data-v="0">
           <div class="rotulo"><b>Otimização</b><span id="b-perfil">Escolha um perfil</span></div>
@@ -1707,6 +1710,10 @@ cenas[4] = laco(async (ok) => {
 {
   const caps = [...document.querySelectorAll(".capitulo")];
   const vits = [...document.querySelectorAll(".vitrine")];
+  // reflexo que passa pelo vidro: um elemento em cada cena, movido só por transform (barato para o navegador)
+  const reflexos = vits.map((v) => { const e = document.createElement("i"); e.className = "reflexo"; e.setAttribute("aria-hidden", "true"); v.append(e); return e; });
+  const luzReflexo = vits.map(() => 1);
+  const presaLuz = $("presa-luz");
   const pontos = $("pontos"), pts = [...pontos.children];
   const historia = $("historia"), lista = $("capitulos"), linha = $("linha"), janela = $("janela"), revela = $("revela"), presa = $("presa"), prog = $("prog");
   const hTexto = document.querySelector(".heroi-texto"), hLado = document.querySelector(".heroi-lado");
@@ -1736,7 +1743,7 @@ cenas[4] = laco(async (ok) => {
   const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const liso = (t) => t * t * (3 - 2 * t);
   const visivel = vits.map(() => true);
-  let pedido = false;
+  let pedido = false, qjAnt = -1;
   const quadro = () => {
     pedido = false;
     // primeiro só leituras (medir tudo de uma vez evita o navegador recalcular a página no meio)
@@ -1764,11 +1771,15 @@ cenas[4] = laco(async (ok) => {
       hLado.style.opacity = lim(1 - y / (vh * 0.85)).toFixed(3);
     }
     // janela do app: chega deitada e fica reta conforme sobe
-    const qj = suave(lim((vh - rr.top) / (vh * 0.75)));
-    janela.style.setProperty("--rx", (24 * (1 - qj)).toFixed(2) + "deg");
-    janela.style.setProperty("--sc", (0.88 + 0.12 * qj).toFixed(4));
-    revela.style.setProperty("--luz", (0.25 + 0.55 * qj).toFixed(3));
-    presa.style.setProperty("--f", F.toFixed(3));
+    // (só escreve quando muda: longe dali o valor fica parado e o navegador não precisa recalcular nada)
+    const qj = Math.round(suave(lim((vh - rr.top) / (vh * 0.75))) * 2000) / 2000;
+    if (qj !== qjAnt) {
+      qjAnt = qj;
+      janela.style.setProperty("--rx", (24 * (1 - qj)).toFixed(2) + "deg");
+      janela.style.setProperty("--sc", (0.88 + 0.12 * qj).toFixed(4));
+      revela.style.setProperty("--luz", (0.25 + 0.55 * qj).toFixed(3));
+    }
+    if (!cel) presaLuz.style.transform = `translate3d(${(Math.sin(F * 1.4) * 46).toFixed(1)}px, ${(Math.cos(F * 1.1) * 30).toFixed(1)}px, 0) scale(${(1 + Math.sin(F * 2.2) * 0.08).toFixed(4)})`;
     if (cel) {
       // celular: a de agora sai para cima e a próxima sobe junto com a rolagem
       vits.forEach((v, j) => {
@@ -1789,10 +1800,12 @@ cenas[4] = laco(async (ok) => {
         const ang = d * PASSO * Math.PI / 180;
         const ty = Math.sin(ang) * R, tz = (Math.cos(ang) - 1) * R;
         // perto do meio fica inteira; as vizinhas ficam apagadas, só para mostrar o que vem
-        v.style.opacity = (a < 0.5 ? 1 - a * 0.9 : lim(0.55 - (a - 0.5) * 0.45, 0, 1)).toFixed(3);
+        // (sem desfoque, que pesava: a vizinha fica bem mais apagada para continuar parecendo fora de foco)
+        v.style.opacity = (a < 0.5 ? 1 - a * 0.9 : lim(0.55 - (a - 0.5) * 0.7, 0, 1)).toFixed(3);
         v.style.zIndex = a < 0.5 ? 3 : 1;
         v.style.transform = a < 0.001 ? "none" : `perspective(1700px) translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${(-d * PASSO).toFixed(2)}deg)`;
-        v.style.setProperty("--luz", lim(1 - a * 2.2).toFixed(3));
+        const luz = Math.round(lim(1 - a * 2.2) * 1000) / 1000;
+        if (luz !== luzReflexo[j]) { luzReflexo[j] = luz; reflexos[j].style.transform = `translateX(${(-200 / 3 * luz).toFixed(2)}%)`; }
       });
     }
   };
