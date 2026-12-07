@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HM Boost: deixa o Windows no ponto para jogar</title>
-<meta name="description" content="Otimizador de Windows para jogos. Diagnóstico das peças, otimização em um clique, teste de FPS, overlay e drivers direto do fabricante. Tudo volta ao original quando você quiser. Grátis.">
+<meta name="description" content="Otimizador de Windows para jogos. Diagnóstico das peças, otimização em um clique, teste de FPS, relatório da partida, overlay e drivers direto do fabricante. Tudo volta ao original quando você quiser. Grátis.">
 <meta property="og:title" content="HM Boost">
 <meta property="og:description" content="Deixa o Windows no ponto para jogar. Cada ajuste é explicado e dá para desfazer.">
 <meta property="og:image" content="img/inicio.jpg">
@@ -115,10 +115,42 @@ header { position: fixed; top: 14px; left: 0; right: 0; z-index: 30; }
 .heroi-texto > :nth-child(4) { animation-delay: .24s; } .heroi-texto > :nth-child(5) { animation-delay: .32s; } .heroi-texto > :nth-child(6) { animation-delay: .4s; }
 @keyframes sobe { from { opacity: 0; transform: translateY(24px); } }
 
-/* pastilha de FPS no canto do "monitor", igual ao overlay do app */
-.pilula-fps { display: flex; align-items: baseline; gap: 5px; padding: 8px 15px; border-radius: 999px; background: rgba(30, 32, 42, 0.58); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
-.pilula-fps b { font: 700 22px/1 var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.pilula-fps span { font-size: 11px; font-weight: 700; color: var(--sutil); }
+/* pastilha de FPS igual ao overlay do app: vidro escuro liso, só o número; fica laranja quando o jogo engasga */
+.pilula-fps { display: flex; align-items: baseline; gap: 4px; padding: 8px 14px; border-radius: 999px; background: rgba(14, 16, 22, 0.72); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 8px 30px rgba(0, 0, 0, 0.35); }
+.pilula-fps b { font: 600 22px/1 var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-width: 3ch; text-align: right; transition: color .25s; }
+.pilula-fps span { font-size: 10px; font-weight: 600; color: rgba(235, 235, 245, 0.5); letter-spacing: 0.06em; }
+.pilula-fps.ruim b { color: #ffa21a; }
+
+/* overlay do próprio site: aparece depois do topo e mede de verdade o FPS do navegador */
+.hmov { position: fixed; z-index: 29; top: 84px; right: max(20px, calc((100vw - 1160px) / 2 + 4px)); padding: 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; opacity: 0; transform: translateY(-10px) scale(.86); transform-origin: 100% 0; transition: opacity .4s, transform .6s cubic-bezier(.3, 1.4, .5, 1); pointer-events: none; }
+.hmov.on { opacity: 1; transform: none; pointer-events: auto; }
+.hmov-caixa { display: block; width: 104px; padding: 9px 14px; border-radius: 21px; background: rgba(14, 16, 22, 0.74); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.4); overflow: hidden; transition: width .55s cubic-bezier(.2, .9, .25, 1), border-radius .55s, padding .55s; }
+.hmov:hover .hmov-caixa { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.28), 0 10px 30px rgba(0, 0, 0, 0.4); }
+.hmov.aberto .hmov-caixa { width: 236px; border-radius: 20px; padding: 12px 15px 13px; }
+.hmov-fps { display: flex; align-items: baseline; gap: 4px; }
+.hmov-fps b { font: 600 22px/1 var(--titulo); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-width: 3ch; text-align: right; transition: color .25s; }
+.hmov.aberto .hmov-fps b { text-align: left; }
+.hmov-fps > span { font-size: 10px; font-weight: 600; color: rgba(235, 235, 245, 0.5); letter-spacing: 0.06em; }
+.hmov-vivo { width: 6px; height: 6px; margin-left: auto; align-self: center; border-radius: 50%; background: var(--acento-claro); box-shadow: 0 0 8px var(--acento); animation: pisca 1.6s ease-in-out infinite; }
+.hmov.ruim .hmov-fps b { color: #ffa21a; }
+.hmov.ruim .hmov-vivo { background: #ffa21a; box-shadow: 0 0 8px #ff8a00; }
+.hmov-mais { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s cubic-bezier(.2, .9, .25, 1), opacity .35s; }
+.hmov.aberto .hmov-mais { grid-template-rows: 1fr; opacity: 1; transition-delay: 0s, .12s; }
+.hmov-mais > span { display: block; overflow: hidden; min-height: 0; }
+.hmov-mais svg { display: block; width: 206px; height: 30px; margin-top: 10px; overflow: visible; }
+.hmov-mais path { fill: none; stroke: #3d9bff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hmov.ruim .hmov-mais path { stroke: #ffa21a; }
+.hmov-txt { display: block; width: 206px; font-size: 11.5px; color: rgba(235, 235, 245, 0.62); margin-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hmov-txt b { color: var(--texto); font-weight: 600; }
+.hmov-mais small { display: block; width: 206px; font-size: 10.5px; line-height: 1.4; color: rgba(235, 235, 245, 0.42); margin-top: 8px; }
+.hmov-dica { position: absolute; right: 0; top: calc(100% + 8px); white-space: nowrap; font-size: 12px; font-weight: 600; color: #fff; background: rgba(10, 132, 255, 0.92); padding: 6px 11px; border-radius: 10px; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; pointer-events: none; }
+.hmov-dica.on { opacity: 1; transform: none; }
+/* a linha dos últimos segundos, como no painel completo do overlay */
+.fps-linha { display: block; width: 100%; height: 20px; margin-top: 10px; overflow: visible; }
+.fps-linha path { fill: none; stroke: #3d9bff; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; transition: stroke .25s; }
+.fps-mini-caixa.ruim .fps-linha path { stroke: #ffa21a; }
+/* palavra em destaque nos títulos, no mesmo azul do topo */
+.realce { background: linear-gradient(100deg, #9fdcff, #64d2ff 30%, #2f95ff 75%, #64d2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* cartão do Boost, como aparece no app */
 .cartao-boost { border-radius: 22px; padding: 16px 18px; animation-delay: .5s, 1.5s; }
@@ -188,7 +220,7 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 /* luz azul atrás da vitrine, que anda conforme a rolagem */
 .presa::before { content: ""; will-change: transform; position: absolute; inset: -12% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.08) 60%, transparent); filter: blur(50px); transform: translate(calc(sin(calc(var(--f, 0) * 1.4rad)) * 46px), calc(cos(calc(var(--f, 0) * 1.1rad)) * 30px)) scale(calc(1 + sin(calc(var(--f, 0) * 2.2rad)) * 0.08)); pointer-events: none; }
 /* bolinhas embaixo da vitrine: mostram em qual tela está e levam a outra */
-.pontos { position: absolute; left: 0; right: 0; bottom: -44px; display: flex; justify-content: center; gap: 8px; }
+.pontos { position: absolute; z-index: 4; left: 0; right: 0; bottom: -44px; display: flex; justify-content: center; gap: 8px; }
 .pontos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); cursor: pointer; transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s; }
 .pontos button:hover { background: rgba(255, 255, 255, 0.45); }
 .pontos button.on { width: 28px; background: var(--acento-claro); }
@@ -198,6 +230,8 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 /* com movimento ligado, a troca acompanha o dedo: quem manda é a rolagem */
 .presa.rola .vitrine { transition: none; will-change: transform, opacity, filter; }
 .vitrine.cheia { padding: 0; }
+/* reflexo que passa pelo vidro quando a tela chega ao meio da roda */
+.vitrine::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.07) 44%, rgba(160, 220, 255, 0.13) 46%, rgba(255, 255, 255, 0.05) 48%, transparent 54%) no-repeat; background-size: 300% 100%; background-position: calc(var(--luz, 1) * 100%) 0; }
 .vitrine .rotulo { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sutil); font-weight: 600; margin-bottom: 18px; }
 .vitrine .rotulo { gap: 12px; }
 .vitrine .rotulo b { color: var(--texto); font-size: 15px; white-space: nowrap; }
@@ -235,11 +269,29 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .aviso-fim b { color: var(--verde); }
 
 /* cena 2: diagnóstico */
-.pista { position: relative; height: 128px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--linha); overflow: hidden; margin-bottom: 14px; flex: none; }
-.pista::before { content: ""; position: absolute; left: 24px; right: 24px; top: 64%; height: 2px; background: rgba(255, 255, 255, 0.07); }
-.pista .bola { position: absolute; top: 64%; left: 0; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9ecff, #0a84ff 60%, #0050e0); box-shadow: 0 0 24px rgba(10, 132, 255, 0.6); }
-.pista .hz { position: absolute; left: 12px; top: 10px; font: 700 13px/1 var(--fonte); padding: 5px 10px; border-radius: 999px; background: rgba(255, 159, 10, 0.18); color: var(--laranja); transition: all .4s; font-variant-numeric: tabular-nums; }
-.pista.fluida .hz { background: rgba(48, 209, 88, 0.18); color: var(--verde); }
+/* Diagnóstico: uma tela do CS2 (Mirage, foto oficial) virando a câmera. Em 60 Hz a imagem anda aos trancos e deixa rastro; em 144 Hz anda lisa */
+.pista { position: relative; height: 128px; border-radius: 16px; background: #1c232e; border: 1px solid var(--linha); overflow: hidden; margin-bottom: 14px; flex: none; }
+.pista::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(80% 130% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.45)), linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%, transparent 62%, rgba(0, 0, 0, 0.6)); }
+.cs-tela i { position: absolute; left: 0; top: 0; width: 160%; height: 100%; background: url(img/cs2-mirage-janela.jpg) 43% 56% / 122% auto no-repeat; transform: translateX(-18.75%); will-change: transform; }
+.cs-tela i + i { opacity: .34; transition: opacity .5s; }
+.cs-tela i + i + i { opacity: .16; }
+.pista.fluida .cs-tela i + i { opacity: 0; }
+.cs-mira { position: absolute; left: 50%; top: 50%; z-index: 2; --g: 3px; --l: 8px; }
+.cs-mira i { position: absolute; background: #5dff8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
+.cs-mira i:nth-child(1) { width: 2px; height: var(--l); left: -1px; bottom: var(--g); }
+.cs-mira i:nth-child(2) { width: 2px; height: var(--l); left: -1px; top: var(--g); }
+.cs-mira i:nth-child(3) { height: 2px; width: var(--l); top: -1px; right: var(--g); }
+.cs-mira i:nth-child(4) { height: 2px; width: var(--l); top: -1px; left: var(--g); }
+.pista .hz { position: absolute; z-index: 3; left: 10px; top: 10px; font: 700 13px/1 var(--fonte); padding: 5px 10px; border-radius: 999px; background: rgba(40, 24, 0, 0.55); color: var(--laranja); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: all .4s; font-variant-numeric: tabular-nums; }
+.pista.fluida .hz { background: rgba(0, 34, 12, 0.55); color: var(--verde); box-shadow: inset 0 0 0 1px rgba(48, 209, 88, 0.4); }
+.cs-fps { position: absolute; z-index: 3; right: 10px; top: 10px; font: 600 11.5px/1 var(--fonte); padding: 6px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cs-fps b { color: #fff; font-variant-numeric: tabular-nums; }
+/* cada risquinho é um quadro novo na tela: em 60 Hz acendem 15 de 36, em 144 Hz todos */
+.quadros { position: absolute; z-index: 3; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.quadros small { flex: none; margin-right: 6px; font: 600 10.5px/1 var(--fonte); color: rgba(255, 255, 255, 0.75); }
+.quadros i { flex: none; width: 4px; height: 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
+.pista.pisca .cs-tela, .pista.pisca .cs-mira { opacity: 0; }
+.cs-tela, .cs-mira { transition: opacity .12s; }
 .diag { display: grid; gap: 8px; }
 .diag li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); font-size: 14.5px; }
 .diag li span { flex: 1; }
@@ -285,33 +337,15 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .medidas b span { font: 500 12px var(--fonte); color: var(--sutil); margin-left: 3px; }
 
 /* cena 5: overlay */
-.jogo { flex: 1; position: relative; overflow: hidden; background: #2a2620; }
-.jogo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transform: scale(1.06); transition: transform 6s ease-out; }
-.vitrine.ativa .jogo > img { transform: scale(1); }
-.jogo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.35)); pointer-events: none; }
-.jogo .mira { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); z-index: 1; }
-.jogo .mira::before, .jogo .mira::after { content: ""; position: absolute; background: #5dff8a; border-radius: 1px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
-.jogo .mira::before { left: 10px; top: 0; width: 2px; height: 22px; -webkit-mask: linear-gradient(#000 0 8px, transparent 8px 14px, #000 14px); mask: linear-gradient(#000 0 8px, transparent 8px 14px, #000 14px); }
-.jogo .mira::after { top: 10px; left: 0; height: 2px; width: 22px; -webkit-mask: linear-gradient(90deg, #000 0 8px, transparent 8px 14px, #000 14px); mask: linear-gradient(90deg, #000 0 8px, transparent 8px 14px, #000 14px); }
-/* radar do jogo, desenhado no estilo do HUD do CS2 */
-.jogo .radar { position: absolute; left: 12px; top: 12px; width: 21%; aspect-ratio: 1; border-radius: 10px; z-index: 1; overflow: hidden; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background:
-  linear-gradient(90deg, transparent 46%, rgba(240, 226, 196, 0.2) 46% 58%, transparent 58%),
-  linear-gradient(0deg, transparent 28%, rgba(240, 226, 196, 0.2) 28% 40%, transparent 40%),
-  linear-gradient(0deg, transparent 64%, rgba(240, 226, 196, 0.16) 64% 74%, transparent 74%),
-  radial-gradient(circle at 24% 26%, rgba(240, 226, 196, 0.18) 0 14%, transparent 15%),
-  rgba(10, 12, 16, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.3); }
-.jogo .radar i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #5ab4ff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.5); }
-.jogo .radar .eu { left: 52%; top: 62%; width: 0; height: 0; border-radius: 0; background: none; box-shadow: none; border: 5px solid transparent; border-bottom: 10px solid #fff; transform: translate(-50%, -60%) rotate(-20deg); }
-.jogo .radar .a1 { left: 30%; top: 34%; animation: anda1 6s ease-in-out infinite alternate; }
-.jogo .radar .a2 { left: 70%; top: 72%; background: #ffd84a; animation: anda2 7s ease-in-out infinite alternate; }
-@keyframes anda1 { to { transform: translate(14px, 10px); } }
-@keyframes anda2 { to { transform: translate(-10px, -16px); } }
-/* vida e munição, como o HUD do jogo */
-.jogo .hud { position: absolute; bottom: 14px; z-index: 1; font: 700 22px/1 var(--titulo); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 6px; }
-.jogo .hud small { font-size: 13px; opacity: .75; }
-.jogo .vida { left: 18px; }
-.jogo .bala { right: 18px; }
+.jogo { flex: 1; position: relative; overflow: hidden; background: #2a2620; container-type: size; }
+/* trecho de partida de verdade (trailer oficial da Valve); fica colado à esquerda para o radar do jogo aparecer inteiro */
+.jogo > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0% 50%; transform: scale(1.04); transform-origin: 0 0; transition: transform 6s ease-out; }
+.vitrine.ativa .jogo > video { transform: scale(1); }
+.jogo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.32)); pointer-events: none; }
+/* anel em volta do radar do próprio jogo: centro a 100 px e raio de 83 px num vídeo de 720 de altura */
+.jogo .anel-radar { position: absolute; left: calc(13.89cqh - 11.53cqh - 5px); top: calc(13.89cqh - 11.53cqh - 5px); width: calc(23.06cqh + 10px); aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(100, 210, 255, 0.95); z-index: 1; opacity: 0; transform: scale(.85); transition: opacity .4s, transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.jogo .anel-radar.on { opacity: 1; transform: none; }
+.jogo .anel-radar::after { content: "radar livre"; position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; font-weight: 600; color: #fff; background: rgba(10, 132, 255, 0.92); padding: 4px 9px; border-radius: 8px; }
 .jogo .pilula-fps { position: absolute; right: 14px; top: 14px; z-index: 2; padding: 7px 13px; opacity: 0; transform: scale(.7); transition: opacity .35s, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
 .jogo .pilula-fps.on { opacity: 1; transform: none; }
 .jogo .pilula-fps b { font-size: 20px; }
@@ -357,6 +391,49 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .drv .progresso i { display: block; height: 100%; width: 0; background: var(--acento); border-radius: 5px; }
 .drv li.baixando .progresso { display: block; }
 
+/* cena 7: relatório da partida, que se monta quando o jogo fecha */
+.pt-topo { flex: none; display: flex; align-items: center; gap: 18px; padding: 14px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--linha); margin-bottom: 12px; }
+.pt-media { flex: none; text-align: center; padding-right: 18px; border-right: 1px solid var(--linha); }
+.pt-media b { display: block; font: 700 40px/1 var(--titulo); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--acento-claro); min-width: 3ch; }
+.pt-media small { color: var(--sutil); font-size: 11.5px; white-space: nowrap; }
+.pt-tit { min-width: 0; display: grid; gap: 8px; }
+.pt-tit > b { font: 650 16.5px/1.25 var(--titulo); letter-spacing: -0.015em; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pt-tit > b em { font-style: normal; color: var(--laranja); }
+.pt-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pt-chips .chip { opacity: 0; transform: scale(.85); transition: opacity .4s, transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.pt-tit.on > b, .pt-tit.on .chip { opacity: 1; transform: none; }
+.pt-tit.on .chip:nth-child(2) { transition-delay: .08s; }
+.pt-tit.on .chip:nth-child(3) { transition-delay: .16s; }
+.pt-graf { flex: 1; position: relative; min-height: 96px; border-radius: 16px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--linha); overflow: hidden; }
+.pt-graf svg, .pt-marcas { position: absolute; left: 14px; right: 14px; top: 14px; bottom: 28px; width: calc(100% - 28px); height: calc(100% - 42px); overflow: visible; }
+.pt-graf .linha { fill: none; stroke: var(--acento-claro); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pt-graf .area { fill: url(#g-area); }
+.pt-graf .media { stroke: rgba(255, 255, 255, 0.22); stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.pt-marcas { pointer-events: none; }
+.pt-marcas i { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center; font: 700 11.5px/1 var(--titulo); font-style: normal; color: #2a1600; background: var(--laranja); box-shadow: 0 0 0 4px rgba(255, 159, 10, 0.22), 0 0 18px rgba(255, 159, 10, 0.45); transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.pt-marcas i.on { transform: scale(1); }
+.pt-eixo { position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10.5px; color: var(--fraco); }
+.pt-quedas { flex: none; display: grid; gap: 8px; margin-top: 12px; }
+.pt-quedas li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .55s cubic-bezier(.2, .8, .2, 1); }
+.pt-quedas li.on { opacity: 1; transform: none; }
+.pt-quedas li > i { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 11.5px/1 var(--titulo); font-style: normal; background: var(--laranja); color: #2a1600; }
+.pt-quedas li div { flex: 1; min-width: 0; }
+.pt-quedas b { display: block; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pt-quedas small { display: block; color: var(--sutil); font-size: 12px; }
+.pt-quedas small em { font-style: normal; color: var(--texto); font-weight: 600; }
+.pt-quedas .botao-falso { flex: none; font: 600 12px/1 var(--fonte); padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--texto); white-space: nowrap; transition: transform .15s, background .3s, color .3s; }
+.pt-quedas .botao-falso.feito { background: rgba(48, 209, 88, 0.16); color: var(--verde); }
+
+/* relatório da visita: números de verdade do navegador de quem lê */
+.visita { max-width: 820px; margin: 0 auto; border-radius: 30px; padding: 26px; display: flex; flex-direction: column; }
+.visita .rotulo { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--sutil); font-weight: 600; margin-bottom: 18px; }
+.visita .rotulo b { color: var(--texto); font-size: 15px; white-space: nowrap; }
+.visita .rotulo span { text-align: right; }
+#vs-resumo::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--acento-claro); box-shadow: 0 0 8px var(--acento); margin-right: 8px; vertical-align: 1px; animation: pisca 1.6s ease-in-out infinite; }
+.vs-graf { flex: none; height: 170px; }
+.pt-quedas li.ok > i { background: var(--verde); color: #04210d; }
+.vs-nota { margin-top: 14px; font-size: 12.5px; color: var(--fraco); }
+
 /* ───────── mais recursos: cartões de tamanhos diferentes, cada um com o app trabalhando ───────── */
 .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(250px, auto); gap: 16px; }
 .bloco { position: relative; border-radius: 26px; padding: 24px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; isolation: isolate; transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
@@ -397,8 +474,9 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 
 /* Modo Jogo */
 .mj-topo { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--linha); margin-bottom: 12px; }
-.mj-topo .jogo-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 13px/1 var(--titulo); background: linear-gradient(135deg, #2a3446, #161b26); color: #ffb648; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); transition: box-shadow .5s; }
-.jogando .mj-topo .jogo-ic { box-shadow: inset 0 0 0 1px rgba(255, 182, 72, 0.5), 0 0 24px rgba(255, 160, 40, 0.35); }
+/* ícone do CS2 (logo tirada do trailer oficial): apagado até o jogo abrir */
+.mj-topo .jogo-ic { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #feac00 url(img/cs2-icone.png) center / cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); filter: saturate(.4) brightness(.75); transition: box-shadow .5s, filter .5s; }
+.jogando .mj-topo .jogo-ic { filter: none; box-shadow: inset 0 0 0 1px rgba(255, 225, 160, 0.55), 0 0 26px rgba(255, 160, 40, 0.45); }
 .mj-topo div { flex: 1; }
 .mj-topo b { display: block; font-size: 15px; }
 .mj-topo small { color: var(--sutil); font-size: 12.5px; }
@@ -407,6 +485,14 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .mj-lista .linha-v.baixa em { color: var(--laranja); }
 .mj-lista .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; transition: background .4s; }
 .mj-lista .linha-v.baixa .ponto { background: var(--laranja); }
+.mj-lista .ponto { margin-right: -4px; }
+.mj-lista .linha-v.baixa .pi { filter: grayscale(.85); }
+/* ícones de programa desenhados aqui: quadradinho na cor do app e desenho branco */
+.pi { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-style: normal; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.12); transition: filter .5s; }
+.pi svg { width: 17px; height: 17px; }
+.pi .ch, .app .ch { fill: #fff; }
+.pi .fu { fill: var(--c); }
+.pi .tr, .app .tr { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .v-jogo { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .mj-cpu { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--sutil); }
 .mj-cpu .trilho { flex: 1; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
@@ -414,8 +500,12 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .mj-cpu b { color: var(--texto); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
 
 /* Config do FalleN: a mira mudando */
-.mira-caixa { height: 112px; flex: none; border-radius: 18px; background: radial-gradient(80% 90% at 50% 40%, #4a5a6e, #1c232e); border: 1px solid var(--linha); position: relative; overflow: hidden; }
-.mira-caixa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, rgba(160, 128, 88, 0.35) 58%); }
+.mira-caixa { height: 128px; flex: none; border-radius: 18px; background: #1c232e; border: 1px solid var(--linha); position: relative; overflow: hidden; }
+/* foto oficial do CS2 (Ancient): a mira cai em cima da cabeça do inimigo; a câmera anda devagar, como quem mira */
+.mira-caixa::before { content: ""; position: absolute; inset: -8%; background: url(img/cs2-ancient.jpg) 71% 44% / 150% auto no-repeat; animation: mirando 9s ease-in-out infinite alternate; }
+.mira-caixa::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 140% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.45)); }
+@keyframes mirando { 0% { transform: translate(-1.5%, 1%) scale(1.02); } 100% { transform: translate(1.5%, -1%) scale(1.06); } }
+.mira-v { z-index: 1; }
 .mira-v { position: absolute; left: 50%; top: 50%; --g: 3px; --l: 9px; }
 .mira-v i { position: absolute; background: #5dff8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); transition: all .5s cubic-bezier(.3, 1.3, .5, 1); }
 .mira-v i:nth-child(1) { width: 2px; height: var(--l); left: -1px; bottom: var(--g); }
@@ -463,7 +553,10 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 /* Apps de fábrica */
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .app { display: grid; justify-items: center; gap: 6px; font-size: 11.5px; color: var(--sutil); transition: opacity .5s, transform .5s cubic-bezier(.3, 1.3, .5, 1), filter .5s; }
-.app i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 16px/1 var(--titulo); font-style: normal; color: #fff; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.app i { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-style: normal; background: var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 6px 14px rgba(0, 0, 0, 0.25); }
+.app i svg { width: 28px; height: 28px; }
+.app .fu { fill: var(--c); }
+.app .lc { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .app.sai { opacity: .18; transform: scale(.8); filter: grayscale(1); }
 .apps-rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--sutil); }
 
@@ -471,6 +564,49 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .ini { display: grid; gap: 8px; }
 .ini-total { margin-top: 12px; font-size: 13px; color: var(--sutil); }
 .ini-total b { color: var(--texto); font-variant-numeric: tabular-nums; }
+
+/* Guardião: o Windows atualiza, ajustes voltam ao padrão e o app avisa */
+.b-largo { grid-column: span 2; }
+.gd-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-lista .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; transition: background .4s, box-shadow .4s; }
+.gd-lista .linha-v.voltou .ponto { background: var(--laranja); box-shadow: 0 0 10px rgba(255, 159, 10, 0.6); }
+.gd-lista .linha-v.voltou em { color: var(--laranja); }
+.gd-aviso { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linha); transition: background .4s, border-color .4s; }
+.gd-aviso div { flex: 1; min-width: 0; }
+.gd-aviso b { display: block; font-size: 14px; }
+.gd-aviso small { display: block; color: var(--sutil); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-aviso.alerta { background: rgba(255, 159, 10, 0.1); border-color: rgba(255, 159, 10, 0.28); }
+.gd-aviso.ok { background: rgba(48, 209, 88, 0.1); border-color: rgba(48, 209, 88, 0.25); }
+.gd-aviso .botao-falso { flex: none; font: 600 12.5px/1 var(--fonte); padding: 8px 14px; border-radius: 999px; background: var(--acento); color: #fff; opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.gd-aviso.alerta .botao-falso { opacity: 1; transform: none; }
+.gd-aviso.alerta .botao-falso.aperta { transform: scale(.9); }
+
+/* Avisos durante o jogo: a placa esquenta e o aviso chega */
+.av-caixa { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: start; }
+.av-temp { padding: 14px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--linha); }
+.av-temp small { color: var(--sutil); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.av-num { margin-top: 4px; }
+.av-num b { font: 700 40px/1 var(--titulo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; transition: color .3s; }
+.av-num span { font-size: 16px; color: var(--sutil); font-weight: 600; margin-left: 3px; }
+.av-temp.quente .av-num b { color: var(--laranja); }
+.av-trilho { position: relative; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); margin: 12px 0 6px; }
+.av-trilho i { position: absolute; left: 0; top: 0; bottom: 0; width: 43%; border-radius: 8px; background: linear-gradient(90deg, var(--acento), var(--acento-claro)); }
+.av-temp.quente .av-trilho i { background: linear-gradient(90deg, var(--acento), var(--laranja)); }
+.av-limite { position: absolute; left: 75%; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.5); }
+.av-leg { position: relative; height: 13px; font-size: 10.5px; color: var(--fraco); }
+.av-leg span { position: absolute; right: 25%; transform: translateX(50%); white-space: nowrap; }
+.av-toasts { display: grid; gap: 8px; }
+.av-estado { display: flex; align-items: center; gap: 8px; padding: 12px 4px 4px; font-size: 12.5px; color: var(--sutil); }
+.av-estado .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px rgba(48, 209, 88, 0.5); }
+.av-toast { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; background: rgba(30, 34, 48, 0.85); border: 1px solid var(--vidro-borda); box-shadow: inset 0 1px 0 var(--brilho), 0 10px 30px rgba(0, 0, 0, 0.35); opacity: 0; transform: translateX(24px) scale(.96); transition: opacity .45s, transform .6s cubic-bezier(.2, .9, .25, 1.15); }
+.av-toast.on { opacity: 1; transform: none; }
+.av-toast div { min-width: 0; }
+.av-toast b { display: block; font-size: 13.5px; }
+.av-toast small { color: var(--sutil); font-size: 12px; }
+.av-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: rgba(255, 159, 10, 0.14); color: var(--laranja); }
+.av-ic svg { width: 18px; height: 18px; }
+.av-ic .bateria { margin: 0; }
+.av-ic .bateria::after { background: var(--laranja); }
 
 /* segurança */
 .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -501,7 +637,10 @@ section { padding: 120px 0 0; scroll-margin-top: 90px; }
 .perguntas details p { color: var(--sutil); padding: 0 0 18px; font-size: 15.5px; }
 
 /* final */
-.final { border-radius: 32px; padding: 64px 30px; text-align: center; position: relative; overflow: hidden; }
+.final { border-radius: 32px; padding: 64px 30px; text-align: center; position: relative; overflow: hidden; isolation: isolate; }
+/* a janela do Mirage (foto oficial) bem apagada em azul por trás do convite final */
+.final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7, 12, 26, 0.72), rgba(7, 12, 26, 0.9)), linear-gradient(90deg, rgba(10, 132, 255, 0.22), rgba(10, 132, 255, 0.05)), url(img/cs2-mirage-janela.jpg) center 40% / cover; filter: saturate(.7); transform: scale(1.04); transition: transform 8s ease-out; }
+.final.visto::before { transform: none; }
 .final img { width: 130px; margin: 0 auto 18px; filter: drop-shadow(0 12px 28px rgba(10, 132, 255, 0.4)); animation: flutua 6s ease-in-out infinite; }
 .final h2 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -0.04em; }
 .final p { color: var(--sutil); margin-top: 10px; font-size: 17px; }
@@ -551,7 +690,9 @@ footer a { color: var(--acento-claro); }
   .etapas li { padding: 7px 10px; font-size: 12.5px; gap: 8px; }
   .etapas li .e { width: 16px; height: 16px; font-size: 9px; }
   .mj-topo { padding: 10px 12px; margin-bottom: 8px; }
-  .mj-topo .jogo-ic { width: 38px; height: 38px; }
+  .mj-topo .jogo-ic { width: 38px; height: 38px; border-radius: 10px; }
+  .pi { width: 22px; height: 22px; border-radius: 7px; }
+  .pi svg { width: 14px; height: 14px; }
   .mj-lista { gap: 6px; }
   .mj-lista .linha-v { padding: 7px 10px; font-size: 13px; }
   .mira-caixa { height: 54px; }
@@ -583,16 +724,51 @@ footer a { color: var(--acento-claro); }
   .drv .ic { width: 36px; height: 36px; border-radius: 11px; }
   .drv .ic svg { width: 22px; height: 22px; }
   .drv .amd svg, .drv .intel svg { width: 30px; height: 30px; }
-  .pista { height: 64px; }
+  .pista { height: 86px; }
+  .pista .hz { left: 8px; top: 8px; font-size: 12px; padding: 4px 8px; }
+  .cs-fps { right: 8px; top: 8px; font-size: 10.5px; padding: 5px 8px; }
+  .quadros { left: 8px; bottom: 8px; gap: 2px; padding: 5px 7px; border-radius: 8px; }
+  .quadros small { display: none; }
+  .quadros i { width: 3px; height: 8px; }
   .diag li { padding: 9px 12px; font-size: 13.5px; }
   .diag:not(.fl) li:nth-child(4) { display: none; }
   .pc-pecas { margin-bottom: 8px; min-height: 26px; }
   .drv-nota { display: none; }
   .pc-pecas .peca { padding: 4px 9px; font-size: 11.5px; }
+  .pt-topo { padding: 10px 12px; gap: 12px; margin-bottom: 8px; }
+  .pt-media { padding-right: 12px; }
+  .pt-media b { font-size: 28px; }
+  .pt-media small { font-size: 10.5px; }
+  .pt-tit { gap: 6px; }
+  .pt-tit > b { font-size: 13.5px; }
+  .pt-chips .chip:not(:first-child) { display: none; }
+  .pt-graf { min-height: 70px; }
+  .pt-graf svg, .pt-marcas { left: 10px; right: 10px; top: 12px; bottom: 24px; width: calc(100% - 20px); height: calc(100% - 36px); }
+  .pt-eixo { left: 10px; right: 10px; bottom: 6px; font-size: 10px; }
+  .pt-marcas i { width: 18px; height: 18px; margin: -9px 0 0 -9px; font-size: 10px; }
+  .pt-quedas { margin-top: 8px; }
+  .pt-quedas li:nth-child(2) { display: none; }
+  .pt-quedas li { padding: 8px 10px; gap: 10px; }
+  .pt-quedas b { font-size: 12.5px; }
+  .pt-quedas small { font-size: 11px; }
+  .pt-quedas .botao-falso { font-size: 11px; padding: 6px 9px; }
+  .visita { padding: 18px; border-radius: 24px; }
+  .visita .pt-chips .chip:not(:first-child) { display: inline; }
+  .visita .pt-quedas li:nth-child(2) { display: flex; }
+  .vs-graf { height: 140px; }
+  /* no celular o alto da tela é da história; o overlay do site fica embaixo */
+  .hmov { top: auto; bottom: 16px; right: 14px; transform-origin: 100% 100%; }
+  .hmov-dica { top: auto; bottom: calc(100% + 8px); }
 }
 @media (max-width: 560px) {
   .bento { grid-template-columns: 1fr; }
-  .b-grande, .b-serv { grid-column: auto; grid-row: auto; }
+  .b-grande, .b-serv, .b-largo { grid-column: auto; grid-row: auto; }
+  .gd-lista { grid-template-columns: 1fr; }
+  .av-caixa { grid-template-columns: 1fr; }
+  .pt-quedas li div b, .pt-quedas li div small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-quedas li { flex-wrap: wrap; row-gap: 6px; }
+  .pt-quedas li div { flex-basis: calc(100% - 32px); }
+  .pt-quedas .botao-falso { margin-left: 32px; }
   .serv { grid-template-columns: 1fr; }
   .mj-topo small { display: none; }
   .mj-cpu { flex-wrap: wrap; }
@@ -601,8 +777,6 @@ footer a { color: var(--acento-claro); }
   .b-grande p { font-size: 15px; }
   .presa { height: 330px; }
   .capitulo p { font-size: 14.5px; }
-  .jogo .hud { font-size: 17px; bottom: 10px; }
-  .jogo .radar { width: 26%; }
   .jogo .seta { max-width: 56%; text-align: right; top: 58px; font-size: 12px; }
   .drv .estado { font-size: 11.5px; padding: 5px 9px; }
   .drv { gap: 7px; align-content: start; }
@@ -648,6 +822,20 @@ footer a { color: var(--acento-claro); }
   </div>
 </header>
 
+<!-- o overlay do HM Boost, só que medindo este site: o FPS de verdade do navegador de quem está lendo -->
+<button class="hmov" id="hmov" type="button" aria-expanded="false" aria-label="FPS desta página, medido agora no seu navegador. Toque para ver mais.">
+  <span class="hmov-caixa">
+    <span class="hmov-fps"><b id="hmov-fps">--</b><span>FPS</span><i class="hmov-vivo" aria-hidden="true"></i></span>
+    <span class="hmov-mais"><span>
+      <svg viewBox="0 0 59 24" preserveAspectRatio="none" aria-hidden="true"><path id="hmov-linha"/></svg>
+      <span class="hmov-txt">1% low <b id="hmov-low">--</b> · <b id="hmov-ms">--</b> ms</span>
+      <span class="hmov-txt">Tela <b id="hmov-hz">--</b> · <b id="hmov-eng">0</b> engasgos</span>
+      <small>Medido agora no seu navegador, com o mesmo overlay do app.</small>
+    </span></span>
+  </span>
+  <span class="hmov-dica" id="hmov-dica">Esse é o FPS do seu navegador, ao vivo</span>
+</button>
+
 <main>
   <div class="heroi" id="heroi">
     <div class="miolo heroi-miolo">
@@ -686,7 +874,8 @@ footer a { color: var(--acento-claro); }
         </div>
         <div class="vidro fps-mini-caixa">
           <small>Overlay</small>
-          <div class="fps-mini"><span class="pilula-fps"><b id="h-fps">302</b><span>FPS</span></span></div>
+          <div class="fps-mini"><span class="pilula-fps" id="h-pilula"><b id="h-fps">302</b><span>FPS</span></span></div>
+          <svg class="fps-linha" viewBox="0 0 23 20" preserveAspectRatio="none"><path id="h-linha" vector-effect="non-scaling-stroke"/></svg>
         </div>
       </div>
       </div>
@@ -697,7 +886,7 @@ footer a { color: var(--acento-claro); }
   <section class="revela miolo" id="app">
     <div class="titulo-sec surge">
       <small>O APP</small>
-      <h2>Tudo do seu PC numa tela só.</h2>
+      <h2>Tudo do seu PC numa <span class="realce">tela só</span>.</h2>
       <p>Peças, otimização e Modo Jogo no mesmo lugar, em vidro azul e sem menu escondido.</p>
     </div>
     <div class="revela-cena" id="revela">
@@ -710,7 +899,7 @@ footer a { color: var(--acento-claro); }
   <section id="como" class="miolo">
     <div class="titulo-sec surge">
       <small>COMO FUNCIONA</small>
-      <h2>Veja o app trabalhando.</h2>
+      <h2>Veja o app <span class="realce">trabalhando</span>.</h2>
       <p>Role a página: cada parte do HM Boost aparece fazendo o que faz no seu PC.</p>
     </div>
 
@@ -745,17 +934,22 @@ footer a { color: var(--acento-claro); }
           <div class="capitulo" data-cena="5" data-n="06">
             <small><i>6</i>OVERLAY</small>
             <h3>FPS no canto, longe do radar.</h3>
-            <p>Só o número, discreto, no canto de cima à direita. Fora do jogo ele some sozinho.</p>
+            <p>Só o número, discreto, no canto de cima à direita. Se o jogo engasga, ele fica laranja na hora. Fora do jogo ele some sozinho.</p>
           </div>
           <div class="capitulo" data-cena="6" data-n="07">
-            <small><i>7</i>DRIVERS</small>
+            <small><i>7</i>RELATÓRIO DA PARTIDA</small>
+            <h3>Fechou o jogo, ele conta o que travou.</h3>
+            <p>Enquanto você joga, o app anota o FPS de cada segundo e o que estava pesando no PC. No fim, mostra cada queda, aponta o programa culpado e já oferece o botão para ele fechar sozinho na próxima partida.</p>
+          </div>
+          <div class="capitulo" data-cena="7" data-n="08">
+            <small><i>8</i>DRIVERS</small>
             <h3>Driver certo, direto do fabricante.</h3>
             <p>O app olha as peças do seu PC e só mostra o que você tem: NVIDIA, AMD ou Intel. Puxa o driver direto do fabricante e confere a assinatura antes de instalar.</p>
           </div>
         </div>
 
       <div class="presa" id="presa">
-        <div class="pontos" id="pontos"><button aria-label="Perfis"></button><button aria-label="Diagnóstico"></button><button aria-label="Modo jogo"></button><button aria-label="Teste de fps"></button><button aria-label="Config do fallen"></button><button aria-label="Overlay"></button><button aria-label="Drivers"></button></div>
+        <div class="pontos" id="pontos"><button aria-label="Perfis"></button><button aria-label="Diagnóstico"></button><button aria-label="Modo Jogo"></button><button aria-label="Teste de FPS"></button><button aria-label="Config do FalleN"></button><button aria-label="Overlay"></button><button aria-label="Relatório da partida"></button><button aria-label="Drivers"></button></div>
         <div class="vitrine vidro" data-v="0">
           <div class="rotulo"><b>Otimização</b><span id="b-perfil">Escolha um perfil</span></div>
           <div class="perfis">
@@ -779,7 +973,7 @@ footer a { color: var(--acento-claro); }
 
         <div class="vitrine vidro" data-v="1">
           <div class="rotulo"><b>Diagnóstico</b><span id="d-resumo">1 item para olhar</span></div>
-          <div class="pista" id="d-pista"><span class="bola" id="d-bola"></span><span class="hz" id="d-hz">60 Hz</span></div>
+          <div class="pista" id="d-pista"><div class="cs-tela" id="d-tela"><i></i><i></i><i></i></div><span class="cs-mira"><i></i><i></i><i></i><i></i></span><span class="hz" id="d-hz">60 Hz</span><span class="cs-fps"><b>300</b> FPS no jogo</span><div class="quadros" id="d-quadros"><small>quadros na tela</small></div></div>
           <ul class="diag">
             <li><i class="m av" id="d-m">!</i><span>Taxa do monitor</span><em id="d-em">60 de 144 Hz</em><span class="botao-falso" id="d-btn">Corrigir</span></li>
             <li><i class="m ok">✓</i><span>Memória no XMP</span><em>3200 MHz</em></li>
@@ -791,12 +985,12 @@ footer a { color: var(--acento-claro); }
         <div class="vitrine vidro" data-v="2" id="v-jogo">
           <div class="rotulo"><b>Modo Jogo</b><span>liga sozinho quando o jogo abre</span></div>
           <div class="v-jogo">
-          <div class="mj-topo"><span class="jogo-ic">CS2</span><div><b id="mj-t">Aguardando um jogo</b><small id="mj-s">reconhece 30 jogos e as bibliotecas</small></div><span class="chip cinza" id="mj-chip">pronto</span></div>
+          <div class="mj-topo"><span class="jogo-ic" role="img" aria-label="Counter-Strike 2"></span><div><b id="mj-t">Aguardando um jogo</b><small id="mj-s">reconhece 30 jogos e as bibliotecas</small></div><span class="chip cinza" id="mj-chip">pronto</span></div>
           <div class="mj-lista" id="mj-lista">
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Discord</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Navegador</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">OneDrive</span><em>normal</em></div>
-            <div class="linha-v"><span class="ponto"></span><span class="nome">Atualizador de apps</span><em>normal</em></div>
+            <div class="linha-v"><i class="pi" style="--c:#5865f2"><svg viewBox="0 0 24 24"><path class="ch" d="M5 6.5C5 5.1 6.1 4 7.5 4h9C17.9 4 19 5.1 19 6.5v7c0 1.4-1.1 2.5-2.5 2.5H12l-4 3.5V16h-.5C6.1 16 5 14.9 5 13.5z"/><circle class="fu" cx="9.6" cy="10" r="1.3"/><circle class="fu" cx="14.4" cy="10" r="1.3"/></svg></i><span class="nome">Discord</span><span class="ponto"></span><em>normal</em></div>
+            <div class="linha-v"><i class="pi" style="--c:#1a73e8"><svg viewBox="0 0 24 24"><circle class="tr" cx="12" cy="12" r="7.5"/><path class="tr" d="M4.5 12h15M12 4.5c2.2 2 3.3 4.5 3.3 7.5S14.2 17.5 12 19.5C9.8 17.5 8.7 15 8.7 12S9.8 6.5 12 4.5z"/></svg></i><span class="nome">Navegador</span><span class="ponto"></span><em>normal</em></div>
+            <div class="linha-v"><i class="pi" style="--c:#0f6cbd"><svg viewBox="0 0 24 24"><path class="ch" d="M7.5 18h9.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7 10.2 3.9 3.9 0 0 0 7.5 18z"/></svg></i><span class="nome">OneDrive</span><span class="ponto"></span><em>normal</em></div>
+            <div class="linha-v"><i class="pi" style="--c:#5b6472"><svg viewBox="0 0 24 24"><path class="tr" d="M18.5 9.5A7 7 0 0 0 5.6 8.6M5.5 14.5a7 7 0 0 0 12.9.9"/><path class="tr" d="M18.8 4.8v4.7h-4.7M5.2 19.2v-4.7h4.7"/></svg></i><span class="nome">Atualizador de apps</span><span class="ponto"></span><em>normal</em></div>
           </div>
           <div class="mj-cpu"><span>Processador livre para o jogo</span><span class="trilho"><i id="mj-barra"></i></span><b id="mj-pct">30%</b></div>
           </div>
@@ -838,11 +1032,8 @@ footer a { color: var(--acento-claro); }
 
         <div class="vitrine vidro cheia" data-v="5">
           <div class="jogo">
-            <img src="img/cs2-mirage.jpg" alt="Counter-Strike 2 no mapa Mirage, com o FPS do HM Boost no canto" width="1600" height="900" loading="lazy">
-            <span class="radar" aria-hidden="true"><i class="eu"></i><i class="a1"></i><i class="a2"></i></span>
-            <span class="mira" aria-hidden="true"></span>
-            <span class="hud vida" aria-hidden="true"><small>✚</small>100</span>
-            <span class="hud bala" aria-hidden="true">25<small>/ 90</small></span>
+            <video id="o-video" src="img/cs2-overlay.mp4" poster="img/cs2-mirage.jpg" muted loop playsinline preload="none" aria-label="Partida de Counter-Strike 2 com o FPS do HM Boost no canto"></video>
+            <span class="anel-radar" id="o-radar" aria-hidden="true"></span>
             <span class="anel-foco" id="o-foco"></span>
             <span class="pilula-fps" id="o-pilula"><b id="o-fps">302</b><span>FPS</span></span>
             <span class="seta" id="o-seta">HM Boost: só o FPS, longe do radar</span>
@@ -850,6 +1041,30 @@ footer a { color: var(--acento-claro); }
         </div>
 
         <div class="vitrine vidro" data-v="6">
+          <div class="rotulo"><b>Relatório da partida</b><span id="pt-resumo">o jogo fechou</span></div>
+          <div class="pt-topo">
+            <div class="pt-media"><b id="pt-fps">0</b><small>FPS de média</small></div>
+            <div class="pt-tit" id="pt-tit">
+              <b><em>3</em> engasgos: um por causa do Google Chrome</b>
+              <span class="pt-chips"><span class="chip cinza" id="pt-low">1% low 129</span><span class="chip cinza">Ping 14 ms</span><span class="chip cinza">Placa até 74 °C</span></span>
+            </div>
+          </div>
+          <div class="pt-graf" id="pt-graf">
+            <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+              <line class="media" x1="0" x2="600" id="pt-media"/>
+              <path class="area" id="pt-area"/>
+              <path class="linha" id="pt-linha"/>
+            </svg>
+            <div class="pt-marcas" id="pt-marcas"><i>1</i><i>2</i><i>3</i></div>
+            <div class="pt-eixo"><span>início</span><span>10 min</span><span>20 min</span><span>30 min</span><span>40 min</span></div>
+          </div>
+          <ul class="pt-quedas" id="pt-quedas">
+            <li><i>1</i><div><b>9:12 · caiu de 301 para 142 FPS</b><small><em>Google Chrome</em> usou 22% do processador</small></div><span class="botao-falso" id="pt-btn">Fechar o Chrome no jogo</span></li>
+            <li><i>2</i><div><b>19:40 · caiu de 301 para 171 FPS</b><small><em>Antivírus do Windows</em> usou 14% do processador</small></div></li>
+          </ul>
+        </div>
+
+        <div class="vitrine vidro" data-v="7">
           <div class="rotulo"><b>Drivers</b><span id="r-resumo">olhando as peças…</span></div>
           <div class="pc-pecas" id="r-pecas"></div>
           <ul class="drv" id="r-lista"></ul>
@@ -863,7 +1078,7 @@ footer a { color: var(--acento-claro); }
   <section id="recursos" class="miolo">
     <div class="titulo-sec surge">
       <small>E TEM MAIS</small>
-      <h2>Tudo num lugar só.</h2>
+      <h2>Tudo num <span class="realce">lugar só</span>.</h2>
       <p>Sem precisar entender de Windows, e sem promessa de FPS em dobro: o ganho de verdade vem de configurar certo.</p>
     </div>
     <div class="bento">
@@ -935,12 +1150,12 @@ footer a { color: var(--acento-claro); }
         <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg></div><h3>Apps de fábrica</h3><p>Remove o que veio com o Windows e reinstala se quiser.</p></div>
         <div class="vivo" aria-hidden="true">
           <div class="apps" id="ap-lista">
-            <span class="app"><i style="--c:#d6453d">N</i>Notícias</span>
-            <span class="app"><i style="--c:#2f8fe0">C</i>Clima</span>
-            <span class="app"><i style="--c:#1f9d6b">P</i>Paciência</span>
-            <span class="app"><i style="--c:#8f5be8">D</i>Dicas</span>
-            <span class="app"><i style="--c:#e08a2f">V</i>Vídeos</span>
-            <span class="app"><i style="--c:#3d6fd6">M</i>Mapas</span>
+            <span class="app"><i style="--c:#d6453d"><svg viewBox="0 0 24 24"><path class="tr" d="M17 9h2.2c.5 0 .8.3.8.8V18a2 2 0 0 1-2 2"/><path class="ch" d="M4 5.5C4 4.7 4.7 4 5.5 4h10c.8 0 1.5.7 1.5 1.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><rect class="fu" x="6.5" y="6.6" width="8" height="4.2" rx=".8"/><path class="lc" d="M6.6 13.4h7.8M6.6 16.4h5.2"/></svg></i>Notícias</span>
+            <span class="app"><i style="--c:#2f8fe0"><svg viewBox="0 0 24 24"><path d="M9.5 2.3v1.4M3.3 8.6h1.4M5.1 4.2l1 1M13.9 4.2l-1 1" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="8.6" r="3.6" fill="#ffd23f"/><path class="ch" d="M8 19.5h8.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 7.2 13.5 3 3 0 0 0 8 19.5z"/></svg></i>Clima</span>
+            <span class="app"><i style="--c:#1f9d6b"><svg viewBox="0 0 24 24"><rect x="4.6" y="5.4" width="10" height="14" rx="2" fill="#fff" fill-opacity=".45" transform="rotate(-12 9.6 12.4)"/><g transform="rotate(8 14 11.6)"><rect class="ch" x="9" y="4.6" width="10" height="14" rx="2"/><path d="M14 14.4s-3-1.9-3-3.9a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.9-3 3.9z" fill="#e5484d"/></g></svg></i>Paciência</span>
+            <span class="app"><i style="--c:#8f5be8"><svg viewBox="0 0 24 24"><path class="ch" d="M12 3.3a5.9 5.9 0 0 0-3.5 10.6c.6.5.9 1.1.9 1.8v.8h5.2v-.8c0-.7.3-1.3.9-1.8A5.9 5.9 0 0 0 12 3.3z"/><path class="tr" d="M9.8 18.7h4.4M10.7 20.9h2.6"/><path class="lc" d="M10.3 12l1.7 1.6 1.7-1.6M12 13.6v2.6"/></svg></i>Dicas</span>
+            <span class="app"><i style="--c:#e08a2f"><svg viewBox="0 0 24 24"><rect class="ch" x="3.5" y="5.5" width="17" height="13" rx="3.2"/><path class="fu" d="M10.2 9.2v5.6l4.8-2.8z"/></svg></i>Vídeos</span>
+            <span class="app"><i style="--c:#0f9e9a"><svg viewBox="0 0 24 24"><path class="ch" d="M3.8 6.6L9 4.5l6 2 5.2-2.1v13l-5.2 2.1-6-2-5.2 2.1z"/><path class="lc" d="M9 4.8v12.8M15 6.8v12.6"/><path d="M15 14.2s-3.1-3-3.1-5.3a3.1 3.1 0 0 1 6.2 0c0 2.3-3.1 5.3-3.1 5.3z" fill="#e5484d"/><circle cx="15" cy="8.9" r="1.15" fill="#fff"/></svg></i>Mapas</span>
           </div>
           <div class="apps-rodape"><span id="ap-txt">6 apps de fábrica</span><span class="chip azul">Reinstalar</span></div>
         </div>
@@ -950,11 +1165,43 @@ footer a { color: var(--acento-claro); }
         <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></div><h3>Inicialização</h3><p>Escolhe o que abre junto com o Windows.</p></div>
         <div class="vivo" aria-hidden="true">
           <div class="ini" id="in-lista">
-            <div class="linha-v"><span class="nome">Música</span><span class="chave on"></span></div>
-            <div class="linha-v"><span class="nome">Chat do trabalho</span><span class="chave on"></span></div>
-            <div class="linha-v"><span class="nome">Discord</span><span class="chave on"></span></div>
+            <div class="linha-v"><i class="pi" style="--c:#fa3c55"><svg viewBox="0 0 24 24"><path class="tr" d="M9.6 16.4V7.1l8.2-2v9.3"/><circle class="ch" cx="7.6" cy="16.5" r="2.2"/><circle class="ch" cx="15.8" cy="14.5" r="2.2"/></svg></i><span class="nome">Música</span><span class="chave on"></span></div>
+            <div class="linha-v"><i class="pi" style="--c:#0f6cbd"><svg viewBox="0 0 24 24"><path class="tr" d="M18.3 9.2c1 .4 1.7 1.3 1.7 2.5v3.6c0 1.2-.8 2.2-1.9 2.4v2.4l-2.9-2.3h-3.8"/><path class="ch" d="M4 6.6C4 5.2 5.1 4 6.5 4h7.1c1.4 0 2.5 1.2 2.5 2.6v4c0 1.4-1.1 2.5-2.5 2.5H9.4l-3.1 2.6v-2.7C5 12.8 4 11.8 4 10.6z"/></svg></i><span class="nome">Chat do trabalho</span><span class="chave on"></span></div>
+            <div class="linha-v"><i class="pi" style="--c:#5865f2"><svg viewBox="0 0 24 24"><path class="ch" d="M5 6.5C5 5.1 6.1 4 7.5 4h9C17.9 4 19 5.1 19 6.5v7c0 1.4-1.1 2.5-2.5 2.5H12l-4 3.5V16h-.5C6.1 16 5 14.9 5 13.5z"/><circle class="fu" cx="9.6" cy="10" r="1.3"/><circle class="fu" cx="14.4" cy="10" r="1.3"/></svg></i><span class="nome">Discord</span><span class="chave on"></span></div>
           </div>
           <div class="ini-total">Abrem com o Windows: <b id="in-num">3</b></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge b-largo" id="k-guarda">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Guardião</h3><p>Uma atualização do Windows desfez algum ajuste? O app percebe e avisa. Só reaplica se você mandar.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="gd-lista" id="gd-lista">
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Agendamento de GPU</span><em>aplicado</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Gravação do Xbox</span><em>aplicado</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Teclas de aderência</span><em>aplicado</em></div>
+            <div class="linha-v"><span class="ponto"></span><span class="nome">Plano de energia</span><em>aplicado</em></div>
+          </div>
+          <div class="gd-aviso" id="gd-aviso"><div><b id="gd-t">Tudo no lugar</b><small id="gd-s">o app confere quando o Windows atualiza</small></div><span class="botao-falso" id="gd-btn">Reaplicar</span></div>
+        </div>
+      </article>
+
+      <article class="bloco vidro surge b-largo" id="k-aviso">
+        <div><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></svg></div><h3>Avisos durante o jogo</h3><p>Com o Modo Jogo ligado, avisa se a placa NVIDIA passar de 85 °C ou se o mouse Logitech estiver com a bateria no fim.</p></div>
+        <div class="vivo" aria-hidden="true">
+          <div class="av-caixa">
+            <div class="av-temp">
+              <small>Placa de vídeo</small>
+              <div class="av-num"><b id="av-t">66</b><span>°C</span></div>
+              <div class="av-trilho"><i id="av-barra"></i><span class="av-limite"></span></div>
+              <div class="av-leg"><span>aviso em 85 °C</span></div>
+            </div>
+            <div class="av-toasts">
+              <div class="av-estado"><span class="ponto"></span>Modo Jogo ligado · Counter-Strike 2</div>
+              <div class="av-toast" id="av-1"><span class="av-ic quente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></span><div><b>Placa de vídeo chegou a 86 °C</b><small>confira a ventilação e a poeira</small></div></div>
+              <div class="av-toast" id="av-2"><span class="av-ic"><i class="bateria" style="--b:14%"></i></span><div><b>Bateria baixa: G502 com 12%</b><small>dá tempo de pôr para carregar</small></div></div>
+            </div>
+          </div>
         </div>
       </article>
     </div>
@@ -963,7 +1210,7 @@ footer a { color: var(--acento-claro); }
   <section id="seguro" class="miolo">
     <div class="titulo-sec surge">
       <small>SEM MEDO</small>
-      <h2>Mexe só no que é seguro.</h2>
+      <h2>Mexe só no que é <span class="realce">seguro</span>.</h2>
       <p>Antes de mudar qualquer coisa, o app guarda como estava e pode criar um ponto de restauração do Windows.</p>
     </div>
     <div class="duas">
@@ -973,6 +1220,7 @@ footer a { color: var(--acento-claro); }
           <li><span class="m sim">✓</span><span><b>Guarda o original</b> de cada ajuste e desfaz com um clique.</span></li>
           <li><span class="m sim">✓</span><span><b>Explica cada item</b>, com o ganho e o risco de cada um.</span></li>
           <li><span class="m sim">✓</span><span><b>Mostra o histórico</b> de tudo que foi feito, com data e hora.</span></li>
+          <li><span class="m sim">✓</span><span><b>Avisa</b> quando uma atualização do Windows desfaz um ajuste, e só reaplica se você mandar.</span></li>
           <li><span class="m sim">✓</span><span><b>Baixa drivers</b> só da NVIDIA, AMD, Intel e Microsoft, e confere a assinatura.</span></li>
         </ul>
       </div>
@@ -991,7 +1239,7 @@ footer a { color: var(--acento-claro); }
   <section id="instalar" class="miolo">
     <div class="titulo-sec surge">
       <small>COMO INSTALAR</small>
-      <h2>Três passos e pronto.</h2>
+      <h2>Três passos e <span class="realce">pronto</span>.</h2>
       <p>O Windows pode avisar que não conhece o app, porque ele é novo e independente. É normal.</p>
     </div>
     <div class="passos">
@@ -1015,10 +1263,35 @@ footer a { color: var(--acento-claro); }
     </div>
   </section>
 
+  <section id="visita" class="miolo">
+    <div class="titulo-sec surge">
+      <small>SUA VISITA</small>
+      <h2>O relatório <span class="realce">desta página</span>.</h2>
+      <p>Enquanto você rolava, o overlay ali no canto mediu o seu navegador de verdade. É o mesmo relatório que o app monta quando a partida acaba.</p>
+    </div>
+    <div class="visita vidro surge" id="vs">
+      <div class="rotulo"><b>Relatório da visita</b><span id="vs-resumo">medindo…</span></div>
+      <div class="pt-topo">
+        <div class="pt-media"><b id="vs-fps">--</b><small>FPS de média</small></div>
+        <div class="pt-tit on">
+          <b id="vs-tit">Medindo o seu navegador…</b>
+          <span class="pt-chips"><span class="chip cinza" id="vs-low">1% low --</span><span class="chip cinza" id="vs-hz">Tela --</span><span class="chip cinza" id="vs-tempo">0 s aqui</span></span>
+        </div>
+      </div>
+      <div class="pt-graf vs-graf">
+        <svg viewBox="0 0 600 160" preserveAspectRatio="none"><line class="media" x1="0" x2="600" id="vs-media"/><path class="area" id="vs-area"/><path class="linha" id="vs-linha"/></svg>
+        <div class="pt-marcas" id="vs-marcas"></div>
+        <div class="pt-eixo"><span>você chegou</span><span>agora</span></div>
+      </div>
+      <ul class="pt-quedas" id="vs-quedas"></ul>
+      <p class="vs-nota">Conta só o tempo com a página aberta na tela. O número é do navegador nesta página, não de um jogo: no CS2 quem mede é o app.</p>
+    </div>
+  </section>
+
   <section class="miolo">
     <div class="final vidro surge">
       <img src="img/logo.png" alt="">
-      <h2>Pronto para jogar melhor?</h2>
+      <h2>Pronto para <span class="realce">jogar melhor</span>?</h2>
       <p>Grátis, em português, e tudo volta ao original quando você quiser.</p>
       <div class="acoes">
         <a class="btn primario grande baixar" href="https://github.com/lojapromax00-arch/hm-boost-download/releases/latest">
@@ -1034,7 +1307,7 @@ footer a { color: var(--acento-claro); }
   <p>HM Boost · otimizador de Windows para jogos</p>
   <p>As cenas desta página mostram o app com dados de exemplo. O resultado de FPS foi medido no PC de quem fez o app (Ryzen 5 5500, RTX 4060, 32 GB); cada PC é diferente.</p>
   <p>Config do FalleN usa as configurações que ele divulga publicamente. O HM Boost não tem ligação com o jogador, com a Valve, com a NVIDIA nem com a AMD e a Intel; as logos aparecem só para mostrar de quem o app baixa os drivers.</p>
-  <p>Imagem do Counter-Strike 2 na cena do overlay: divulgação da Valve, da página do jogo na Steam. Counter-Strike é marca da Valve Corporation.</p>
+  <p>Vídeo, imagens e logo do Counter-Strike 2 (cenas do diagnóstico, do Modo Jogo, do overlay, da mira e do fim da página): material de divulgação da Valve, da página do jogo na Steam; o vídeo é um trecho do trailer "Responsive Smokes". Counter-Strike é marca da Valve Corporation.</p>
   <p><a href="https://github.com/lojapromax00-arch/hm-boost-download/releases">Todas as versões</a></p>
 </footer>
 
@@ -1084,7 +1357,7 @@ const suave = (p) => 1 - Math.pow(1 - p, 3);
 
 /* ───────── faixa ───────── */
 {
-  const itens = ["Diagnóstico", "Otimizar em um clique", "Modo Jogo", "Teste de FPS", "Overlay de FPS", "Drivers oficiais", "Config do FalleN", "Teste de internet", "Limpeza", "Serviços", "Apps de fábrica", "Inicialização", "Mouse", "Timer", "Restauração", "Histórico"];
+  const itens = ["Diagnóstico", "Otimizar em um clique", "Modo Jogo", "Teste de FPS", "Overlay de FPS", "Relatório da partida", "Guardião", "Avisos no jogo", "Drivers oficiais", "Config do FalleN", "Teste de internet", "Limpeza", "Serviços", "Apps de fábrica", "Inicialização", "Mouse", "Timer", "Restauração", "Histórico"];
   const html = itens.map((t) => `<span><b>✦</b>${t}</span>`).join("");
   $("faixa").innerHTML = html + html;
 }
@@ -1092,9 +1365,17 @@ const suave = (p) => 1 - Math.pow(1 - p, 3);
 /* ───────── herói: FPS no canto do jogo e o Boost trabalhando ───────── */
 {
   const heroi = $("heroi");
+  // a pastilha e a linha dos últimos segundos, como no overlay; de vez em quando um engasgo deixa tudo laranja
+  const serieH = [], caixaFps = $("h-pilula").closest(".fps-mini-caixa");
+  let tique = 0;
   const fps = laco(async (ok) => {
-    $("h-fps").textContent = Math.round(294 + Math.random() * 22);
-    if (Math.random() < 0.3) { const v = 12 + Math.random() * 20; $("h-gpu").textContent = Math.round(v) + "%"; $("h-anel").style.strokeDashoffset = 251.3 * (1 - v / 100); }
+    const engasgo = ++tique % 22 >= 20;
+    const v = engasgo ? 150 + Math.random() * 20 : 294 + Math.random() * 22;
+    $("h-fps").textContent = Math.round(v);
+    $("h-pilula").classList.toggle("ruim", engasgo); caixaFps.classList.toggle("ruim", engasgo);
+    serieH.push(v); if (serieH.length > 24) serieH.shift();
+    $("h-linha").setAttribute("d", serieH.length < 2 ? "" : "M" + serieH.map((x, i) => `${i - serieH.length + 24},${(2 + (1 - (x - 130) / 200) * 16).toFixed(2)}`).join("L"));
+    if (Math.random() < 0.3) { const g = 12 + Math.random() * 20; $("h-gpu").textContent = Math.round(g) + "%"; $("h-anel").style.strokeDashoffset = 251.3 * (1 - g / 100); }
     await espera(420, ok);
   });
   const boost = laco(async (ok) => {
@@ -1143,32 +1424,52 @@ let internet;
   });
 }
 
-// 2. diagnóstico: bola em 60 Hz (aos trancos) e depois em 144 Hz (lisa)
+// 2. diagnóstico: uma tela do CS2 virando a câmera, primeiro em 60 Hz (aos trancos, com rastro) e depois em 144 Hz (lisa)
+const quadrosD = [];
+{
+  const q = $("d-quadros");
+  for (let k = 0; k < 36; k++) quadrosD.push(q.appendChild(document.createElement("i")));
+}
 cenas[1] = laco(async (ok) => {
-  const pista = $("d-pista"), bola = $("d-bola"), hz = $("d-hz"), m = $("d-m"), em = $("d-em"), btn = $("d-btn"), resumo = $("d-resumo");
-  pista.classList.remove("fluida"); hz.textContent = "60 Hz"; m.className = "m av"; m.textContent = "!"; em.textContent = "60 de 144 Hz"; btn.classList.remove("some", "aperta"); resumo.textContent = "1 item para olhar";
-  let fluida = false, ultimo = 0, rodando = true;
+  const pista = $("d-pista"), camadas = [...$("d-tela").children], hz = $("d-hz"), m = $("d-m"), em = $("d-em"), btn = $("d-btn"), resumo = $("d-resumo");
+  pista.classList.remove("fluida", "pisca"); hz.textContent = "60 Hz"; m.className = "m av"; m.textContent = "!"; em.textContent = "60 de 144 Hz"; btn.classList.remove("some", "aperta"); resumo.textContent = "1 item para olhar";
+  let fluida = false, ultimo = -1e9, rodando = true, slotAnt = -1;
+  const rastro = [];
   const andar = (t) => {
     if (!rodando) return;
-    // em 60 Hz a bola só é redesenhada de vez em quando: assim o tranco aparece até num monitor de 60 Hz
+    const w = pista.clientWidth;
+    // a câmera vai e volta pela Mirage, como quem confere os cantos
+    const x = -w * (0.3 + 0.26 * Math.sin(t / 650)), y = 2 * Math.sin(t / 1300);
+    // em 60 Hz a imagem só é redesenhada de vez em quando: assim o tranco aparece até num monitor de 60 Hz.
+    // As duas cópias de trás ficam nas posições anteriores e fazem o rastro
     if (fluida || t - ultimo > 85) {
       ultimo = t;
-      const w = pista.clientWidth - 34 - 48;
-      bola.style.transform = `translateX(${24 + (Math.sin(t / 520) * 0.5 + 0.5) * w}px)`;
+      rastro.unshift([x, y]); if (rastro.length > 3) rastro.pop();
+      camadas.forEach((c, k) => { const p = rastro[k] || rastro[0]; c.style.transform = `translate3d(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px, 0)`; });
+    }
+    // risquinhos: cada um é um instante; acende quando a tela mostra um quadro novo (60 de 144 por segundo, ou todos)
+    const slot = Math.floor((t % 1200) / 1200 * 36);
+    if (slot !== slotAnt) {
+      slotAnt = slot;
+      if (fluida || slot === 0 || Math.floor(slot * 60 / 144) !== Math.floor((slot - 1) * 60 / 144)) {
+        quadrosD[slot].animate([{ backgroundColor: fluida ? "#30d158" : "#ff9f0a" }, { backgroundColor: "rgba(255, 255, 255, 0.14)" }], { duration: 800, easing: "ease-in" });
+      }
     }
     requestAnimationFrame(andar);
   };
   requestAnimationFrame(andar);
   try {
-    await espera(2600, ok);
+    await espera(3000, ok);
     btn.classList.add("aperta"); await espera(160, ok); btn.classList.remove("aperta");
     await espera(300, ok); btn.classList.add("some");
     em.textContent = "trocando…";
-    await espera(700, ok);
-    fluida = true; pista.classList.add("fluida");
-    await animar(600, (q) => { hz.textContent = Math.round(60 + 84 * suave(q)) + " Hz"; }, ok);
+    // o monitor apaga um instante quando troca a taxa, como no Windows de verdade
+    await espera(450, ok); pista.classList.add("pisca");
+    await espera(320, ok);
+    fluida = true; pista.classList.add("fluida"); pista.classList.remove("pisca");
+    await animar(700, (q) => { hz.textContent = Math.round(60 + 84 * suave(q)) + " Hz"; }, ok);
     m.className = "m ok"; m.textContent = "✓"; em.textContent = "144 Hz"; resumo.textContent = "tudo certo";
-    await espera(4200, ok);
+    await espera(4400, ok);
   } finally { rodando = false; }
 });
 
@@ -1235,21 +1536,81 @@ cenas[4] = laco(async (ok) => {
 });
 
 // 6. overlay
-cenas[5] = laco(async (ok) => {
-  const f = $("o-fps"), seta = $("o-seta"), pil = $("o-pilula"), foco = $("o-foco");
-  seta.classList.remove("on"); pil.classList.remove("on"); foco.classList.remove("on");
-  await espera(700, ok);
-  pil.classList.add("on");
-  for (let i = 0; i < 70; i++) {
-    f.textContent = Math.round(294 + Math.random() * 22);
-    if (i === 4) { foco.classList.remove("on"); void foco.offsetWidth; foco.classList.add("on"); }
-    if (i === 8) seta.classList.add("on");
-    if (i === 44) seta.classList.remove("on");
-    await espera(150, ok);
-  }
-});
+{
+  const cena = laco(async (ok) => {
+    const f = $("o-fps"), seta = $("o-seta"), pil = $("o-pilula"), foco = $("o-foco"), radar = $("o-radar");
+    seta.classList.remove("on"); pil.classList.remove("on", "ruim"); foco.classList.remove("on"); radar.classList.remove("on"); seta.textContent = "HM Boost: só o FPS, no canto";
+    await espera(700, ok);
+    pil.classList.add("on");
+    for (let i = 0; i < 76; i++) {
+      // no meio, um engasgo: o número cai e fica laranja, e depois volta
+      const engasgo = i >= 34 && i < 46;
+      f.textContent = Math.round(engasgo ? 138 + Math.random() * 30 : 294 + Math.random() * 22);
+      pil.classList.toggle("ruim", engasgo);
+      if (i === 4) { foco.classList.remove("on"); void foco.offsetWidth; foco.classList.add("on"); }
+      if (i === 8) seta.classList.add("on");
+      if (i === 14) radar.classList.add("on");
+      if (i === 28) { seta.classList.remove("on"); radar.classList.remove("on"); }
+      if (i === 34) { seta.textContent = "Engasgou? O número fica laranja"; seta.classList.add("on"); }
+      if (i === 50) seta.classList.remove("on");
+      await espera(150, ok);
+    }
+  });
+  // o vídeo só toca enquanto a cena está na tela
+  const video = $("o-video");
+  cenas[5] = {
+    ligar() { cena.ligar(); if (!calmo) { const p = video.play(); if (p) p.catch(() => {}); } },
+    desligar() { cena.desligar(); video.pause(); },
+  };
+}
 
-// 7. drivers: o app olha as peças e só mostra o que este PC tem
+// 7. relatório da partida: o jogo fecha e o relatório se monta sozinho
+{
+  const N = 96, W = 600, H = 160;
+  const serie = []; let s = 23;
+  for (let i = 0; i < N; i++) { s = (s * 9301 + 49297) % 233280; serie.push(299 + (s / 233280 - 0.5) * 16 + Math.sin(i / 3.3) * 4); }
+  const QUEDAS = [[22, 142], [47, 171], [77, 236]];
+  for (const [i, v] of QUEDAS) { serie[i - 1] = (serie[i - 1] * 2 + v) / 3; serie[i] = v; serie[i + 1] = (serie[i + 1] + v * 2) / 3; serie[i + 2] = (serie[i + 2] * 2 + v) / 3; }
+  const x = (i) => i / (N - 1) * W, y = (v) => H - 8 - (v - 110) / (330 - 110) * (H - 16);
+  const linha = $("pt-linha"), area = $("pt-area"), marcas = [...$("pt-marcas").children];
+  $("pt-media").setAttribute("y1", y(298).toFixed(1)); $("pt-media").setAttribute("y2", y(298).toFixed(1));
+  marcas.forEach((m, k) => { const [i, v] = QUEDAS[k]; m.style.left = (x(i) / W * 100).toFixed(2) + "%"; m.style.top = (y(v) / H * 100).toFixed(2) + "%"; });
+  const montar = (n) => {
+    const d = serie.slice(0, n).map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    linha.setAttribute("d", d); area.setAttribute("d", `${d} L${x(n - 1).toFixed(1)} ${H} L0 ${H} Z`);
+  };
+  const pronto = () => {
+    montar(N); marcas.forEach((m) => m.classList.add("on")); $("pt-tit").classList.add("on");
+    [...$("pt-quedas").children].forEach((li) => li.classList.add("on"));
+    $("pt-fps").textContent = "298"; $("pt-resumo").textContent = "CS2 · 40 min de jogo";
+  };
+  cenas[6] = laco(async (ok) => {
+    const resumo = $("pt-resumo"), fps = $("pt-fps"), tit = $("pt-tit"), itens = [...$("pt-quedas").children], btn = $("pt-btn");
+    linha.setAttribute("d", ""); area.setAttribute("d", "");
+    marcas.forEach((m) => m.classList.remove("on")); tit.classList.remove("on"); itens.forEach((li) => li.classList.remove("on"));
+    btn.className = "botao-falso"; btn.textContent = "Fechar o Chrome no jogo"; fps.textContent = "0"; resumo.textContent = "o jogo fechou";
+    await espera(700, ok);
+    resumo.textContent = "montando o relatório…";
+    let prox = 0;
+    await animar(2800, (p) => {
+      const n = Math.max(2, Math.round(N * p));
+      montar(n);
+      while (prox < QUEDAS.length && QUEDAS[prox][0] < n) marcas[prox++].classList.add("on");
+      fps.textContent = fmt(298 * suave(p));
+    }, ok);
+    resumo.textContent = "CS2 · 40 min de jogo";
+    tit.classList.add("on");
+    await espera(900, ok);
+    for (const li of itens) { li.classList.add("on"); await espera(380, ok); }
+    await espera(1400, ok);
+    btn.classList.add("aperta"); await espera(170, ok); btn.classList.remove("aperta");
+    btn.classList.add("feito"); btn.textContent = "✓ Já fecha quando o jogo abre";
+    await espera(3800, ok);
+  });
+  if (calmo) pronto();
+}
+
+// 8. drivers: o app olha as peças e só mostra o que este PC tem
 {
   const PCS = [
     { pecas: ["RTX 4060", "Ryzen 5 5500", "Placa B550M"], nota: "Este PC não tem peça Intel, então a Intel nem aparece.", linhas: [
@@ -1274,7 +1635,7 @@ cenas[5] = laco(async (ok) => {
   };
   const chip = (t, cls = "peca") => { const c = document.createElement("span"); c.className = cls; c.textContent = t; return c; };
   let vez = 0;
-  cenas[6] = laco(async (ok) => {
+  cenas[7] = laco(async (ok) => {
     const pc = PCS[vez++ % PCS.length], pecas = $("r-pecas"), lista = $("r-lista"), resumo = $("r-resumo");
     const nota = $("r-nota");
     lista.classList.remove("sai"); lista.replaceChildren(); resumo.textContent = "olhando as peças…"; nota.classList.remove("on");
@@ -1350,6 +1711,7 @@ cenas[5] = laco(async (ok) => {
   const historia = $("historia"), lista = $("capitulos"), linha = $("linha"), janela = $("janela"), revela = $("revela"), presa = $("presa"), prog = $("prog");
   const hTexto = document.querySelector(".heroi-texto"), hLado = document.querySelector(".heroi-lado");
   let atual = -1, naTela = false;
+  const videoCS = $("o-video");
   const ativar = (i) => {
     if (i === atual) return;
     if (atual >= 0) cenas[atual].desligar();
@@ -1357,6 +1719,8 @@ cenas[5] = laco(async (ok) => {
     caps.forEach((c, j) => { c.classList.toggle("ativo", j === i); c.classList.toggle("passou", j < i); });
     vits.forEach((v, j) => { v.classList.toggle("ativa", j === i); v.classList.toggle("antes", j < i); });
     pts.forEach((b, j) => b.classList.toggle("on", j === i));
+    // o vídeo do CS2 começa a carregar uma cena antes de aparecer
+    if (i >= 3 && videoCS.preload !== "auto") videoCS.preload = "auto";
     if (!calmo && naTela) cenas[i].ligar();
   };
   // Fora da tela, a cena não anima.
@@ -1404,15 +1768,33 @@ cenas[5] = laco(async (ok) => {
     janela.style.setProperty("--rx", (24 * (1 - qj)).toFixed(2) + "deg");
     janela.style.setProperty("--sc", (0.88 + 0.12 * qj).toFixed(4));
     revela.style.setProperty("--luz", (0.25 + 0.55 * qj).toFixed(3));
-    // vitrines: a de agora sai para cima e a próxima sobe junto com a rolagem
     presa.style.setProperty("--f", F.toFixed(3));
-    vits.forEach((v, j) => {
-      const d = j - F, a = Math.abs(d);
-      if (a >= 0.999) { if (visivel[j]) { v.style.visibility = "hidden"; v.style.opacity = "0"; visivel[j] = false; } return; }
-      if (!visivel[j]) { v.style.visibility = "visible"; visivel[j] = true; }
-      v.style.opacity = lim(1 - a * 1.1).toFixed(3);
-      v.style.transform = a < 0.001 ? "none" : `perspective(1400px) translate3d(0, ${(d * 70).toFixed(1)}px, 0) rotateX(${(d * 9).toFixed(2)}deg) scale(${(1 - a * 0.08).toFixed(4)})`;
-    });
+    if (cel) {
+      // celular: a de agora sai para cima e a próxima sobe junto com a rolagem
+      vits.forEach((v, j) => {
+        const d = j - F, a = Math.abs(d);
+        if (a >= 0.999) { if (visivel[j]) { v.style.visibility = "hidden"; v.style.opacity = "0"; visivel[j] = false; } return; }
+        if (!visivel[j]) { v.style.visibility = "visible"; visivel[j] = true; }
+        v.style.opacity = lim(1 - a * 1.1).toFixed(3);
+        v.style.zIndex = "";
+        v.style.transform = a < 0.001 ? "none" : `perspective(1400px) translate3d(0, ${(d * 70).toFixed(1)}px, 0) rotateX(${(d * 9).toFixed(2)}deg) scale(${(1 - a * 0.08).toFixed(4)})`;
+      });
+    } else {
+      // computador: as telas ficam numa roda de vidro que gira com a rolagem; a anterior e a próxima aparecem em cima e embaixo
+      const R = 700, PASSO = 40;
+      vits.forEach((v, j) => {
+        const d = j - F, a = Math.abs(d);
+        if (a >= 1.6) { if (visivel[j]) { v.style.visibility = "hidden"; v.style.opacity = "0"; visivel[j] = false; } return; }
+        if (!visivel[j]) { v.style.visibility = "visible"; visivel[j] = true; }
+        const ang = d * PASSO * Math.PI / 180;
+        const ty = Math.sin(ang) * R, tz = (Math.cos(ang) - 1) * R;
+        // perto do meio fica inteira; as vizinhas ficam apagadas, só para mostrar o que vem
+        v.style.opacity = (a < 0.5 ? 1 - a * 0.9 : lim(0.55 - (a - 0.5) * 0.45, 0, 1)).toFixed(3);
+        v.style.zIndex = a < 0.5 ? 3 : 1;
+        v.style.transform = a < 0.001 ? "none" : `perspective(1700px) translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${(-d * PASSO).toFixed(2)}deg)`;
+        v.style.setProperty("--luz", lim(1 - a * 2.2).toFixed(3));
+      });
+    }
   };
   const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } };
   addEventListener("scroll", pedir, { passive: true });
@@ -1422,7 +1804,7 @@ cenas[5] = laco(async (ok) => {
   if (calmo) {
     $("b-pct").textContent = "100%"; $("b-anel").style.strokeDashoffset = 0; $("p-pc").classList.add("on"); $("b-perfil").textContent = "Perfil · Para o seu PC";
     [...$("b-etapas").children].forEach((l) => l.className = "feita"); $("b-fim").classList.add("on");
-    $("d-hz").textContent = "144 Hz"; $("d-m").className = "m ok"; $("d-m").textContent = "✓"; $("d-em").textContent = "144 Hz"; $("d-btn").classList.add("some");
+    $("d-pista").classList.add("fluida"); $("d-hz").textContent = "144 Hz"; $("d-m").className = "m ok"; $("d-m").textContent = "✓"; $("d-em").textContent = "144 Hz"; $("d-btn").classList.add("some");
     $("f-antes").textContent = "281"; $("f-depois").textContent = "306"; $("f-ganho").textContent = "+8,9%";
   }
 }
@@ -1483,6 +1865,35 @@ cenas[5] = laco(async (ok) => {
       txt.textContent = "4 removidos";
       await espera(3200, ok);
     }),
+    "k-guarda": laco(async (ok) => {
+      const linhas = [...$("gd-lista").children], av = $("gd-aviso"), t = $("gd-t"), s = $("gd-s"), btn = $("gd-btn");
+      const estado = (l, voltou) => { l.classList.toggle("voltou", voltou); l.querySelector("em").textContent = voltou ? "voltou" : "aplicado"; };
+      linhas.forEach((l) => estado(l, false)); av.className = "gd-aviso"; t.textContent = "Tudo no lugar"; s.textContent = "o app confere quando o Windows atualiza";
+      await espera(1600, ok);
+      t.textContent = "O Windows foi atualizado"; s.textContent = "26300.7309 → 26300.7400 · conferindo os ajustes…";
+      await espera(1200, ok);
+      estado(linhas[0], true); await espera(450, ok); estado(linhas[1], true);
+      await espera(500, ok);
+      av.className = "gd-aviso alerta"; t.textContent = "2 ajustes voltaram ao padrão"; s.textContent = "o original guardado continua o mesmo";
+      await espera(1900, ok);
+      btn.classList.add("aperta"); await espera(170, ok); btn.classList.remove("aperta");
+      estado(linhas[0], false); await espera(300, ok); estado(linhas[1], false);
+      av.className = "gd-aviso ok"; t.textContent = "Reaplicado ✓"; s.textContent = "só o que saiu do lugar, e só porque você mandou";
+      await espera(3400, ok);
+    }),
+    "k-aviso": laco(async (ok) => {
+      const tEl = $("av-t"), barra = $("av-barra"), caixa = tEl.closest(".av-temp"), t1 = $("av-1"), t2 = $("av-2");
+      const por = (v) => { tEl.textContent = Math.round(v); barra.style.width = ((v - 40) / 60 * 100).toFixed(1) + "%"; caixa.classList.toggle("quente", v >= 85); };
+      t1.classList.remove("on"); t2.classList.remove("on"); por(66);
+      await espera(1000, ok);
+      await animar(3200, (p) => { const v = 66 + 20 * suave(p); por(v); if (v >= 85) t1.classList.add("on"); }, ok);
+      t1.classList.add("on");
+      await espera(1300, ok); t2.classList.add("on");
+      await espera(3400, ok);
+      t1.classList.remove("on"); t2.classList.remove("on");
+      await animar(1500, (p) => por(86 - 20 * suave(p)), ok);
+      await espera(600, ok);
+    }),
     "k-ini": laco(async (ok) => {
       const chaves = [...$("in-lista").querySelectorAll(".chave")], num = $("in-num");
       chaves.forEach((c) => c.classList.add("on")); num.textContent = "3";
@@ -1500,6 +1911,142 @@ cenas[5] = laco(async (ok) => {
       b.style.setProperty("--mx", (e.clientX - r.left) + "px"); b.style.setProperty("--my", (e.clientY - r.top) + "px");
     }));
   }
+}
+
+/* ───────── overlay do site: mede de verdade os quadros que o navegador desenha, como o app faz no jogo ───────── */
+{
+  const caixa = $("hmov"), num = $("hmov-fps"), dica = $("hmov-dica");
+  const HZ = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 160, 165, 170, 180, 200, 240, 280, 300, 360, 480, 500];
+  const inicio = performance.now();
+  let ult = 0, visto = 0, ruimAte = 0;
+  const recentes = [];                    // intervalos dos últimos quadros (FPS de agora e mediana)
+  const hist = new Uint32Array(1001);     // todos os intervalos da visita, em passos de 0,25 ms (para o 1% low)
+  let nQuadros = 0, somaMs = 0;
+  let qSeg = 0, msSeg = 0;
+  const porSegundo = [];                  // FPS de cada segundo da visita
+  const engasgos = [];                    // { t: segundo da visita, fps, onde }
+  const leituras = [];                    // as últimas 60 leituras do overlay (30 s)
+
+  // em que parte da página a pessoa estava
+  const LUGARES = [["heroi", "no começo da página"], ["app", "na janela do app"], ["como", ""], ["recursos", "nos recursos"], ["seguro", "em Segurança"], ["instalar", "em Como instalar"], ["perguntas", "nas perguntas"], ["visita", "neste relatório"]];
+  const onde = () => {
+    let achou = LUGARES[0];
+    for (const l of LUGARES) { const el = $(l[0]); if (el && el.getBoundingClientRect().top < innerHeight * 0.5) achou = l; }
+    if (achou[0] !== "como") return achou[1];
+    const b = document.querySelector("#pontos button.on");
+    return b ? "em " + b.getAttribute("aria-label") : "em Como funciona";
+  };
+  const mediana = () => { if (recentes.length < 10) return 1000 / 60; const s = recentes.slice(-120).sort((a, b) => a - b); return s[s.length >> 1]; };
+  const hzDe = (ms) => { const f = 1000 / ms, perto = HZ.reduce((a, h) => Math.abs(h - f) < Math.abs(a - f) ? h : a); return Math.abs(perto - f) / perto < 0.04 ? perto : Math.round(f); };
+  const fpsAgora = () => { let s = 0, n = 0; for (let i = recentes.length - 1; i >= 0 && s < 1000; i--) { s += recentes[i]; n++; } return s ? n * 1000 / s : 0; };
+  const low1 = () => {
+    if (nQuadros < 60) return 0;
+    let falta = Math.max(1, Math.floor(nQuadros * 0.01));
+    for (let i = 1000; i >= 0; i--) { falta -= hist[i]; if (falta <= 0) return 1000 / Math.max(i / 4, 0.25); }
+    return 0;
+  };
+  const passo = (t) => {
+    if (ult) {
+      const dt = t - ult;
+      // acima de 1 s é a aba que ficou parada, não o PC
+      if (dt > 0 && dt < 1000) {
+        visto += dt; qSeg++; msSeg += dt;
+        recentes.push(dt); if (recentes.length > 600) recentes.splice(0, 300);
+        if (t - inicio > 1500) {
+          nQuadros++; somaMs += dt; hist[Math.min(1000, Math.round(dt * 4))]++;
+          // engasgo = um quadro que demorou bem mais que o normal desta tela
+          if (dt > Math.max(mediana() * 2.5, 34)) {
+            ruimAte = t + 700;
+            const fps = 1000 / dt, seg = visto / 1000, ant = engasgos[engasgos.length - 1];
+            if (ant && seg - ant.t < 1.5) ant.fps = Math.min(ant.fps, fps);
+            else engasgos.push({ t: seg, fps, onde: onde() });
+          }
+        }
+        if (msSeg >= 1000) { porSegundo.push(qSeg * 1000 / msSeg); qSeg = 0; msSeg = 0; }
+      }
+    }
+    ult = t;
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+  document.addEventListener("visibilitychange", () => { ult = 0; });
+
+  const desenharLinha = () => {
+    const hz = recentes.length >= 30 ? hzDe(mediana()) : 0, topo = Math.max(hz || 60, ...leituras) * 1.08;
+    $("hmov-linha").setAttribute("d", leituras.length < 2 ? "" : "M" + leituras.map((v, i) => `${i - leituras.length + 60},${(2 + (1 - v / topo) * 20).toFixed(2)}`).join("L"));
+    const l = low1();
+    $("hmov-low").textContent = l ? Math.round(l) : "--";
+    $("hmov-ms").textContent = mediana().toFixed(1).replace(".", ",");
+    $("hmov-hz").textContent = hz ? hz + " Hz" : "--";
+    $("hmov-eng").textContent = engasgos.length;
+  };
+  setInterval(() => {
+    if (!recentes.length) return;
+    const f = fpsAgora();
+    num.textContent = f ? Math.round(f) : "--";
+    caixa.classList.toggle("ruim", performance.now() < ruimAte);
+    leituras.push(f); if (leituras.length > 60) leituras.shift();
+    if (caixa.classList.contains("aberto")) desenharLinha();
+  }, 500);
+  caixa.addEventListener("click", () => {
+    const aberto = caixa.classList.toggle("aberto");
+    caixa.setAttribute("aria-expanded", aberto);
+    dica.classList.remove("on");
+    if (aberto) desenharLinha();
+  });
+  // aparece quando o topo sai da tela; a primeira vez explica o que é
+  let explicou = false;
+  new IntersectionObserver(([e]) => {
+    caixa.classList.toggle("on", !e.isIntersecting);
+    if (!e.isIntersecting && !explicou) { explicou = true; setTimeout(() => dica.classList.add("on"), 700); setTimeout(() => dica.classList.remove("on"), 5200); }
+  }, { threshold: 0.05 }).observe($("heroi"));
+
+  // relatório da visita, igual ao relatório da partida do app
+  const W = 600, H = 160;
+  const tempoTxt = (s) => s < 60 ? `${Math.floor(s)} s` : `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, "0")} s`;
+  const relogio = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  let chave = "";
+  const relatorio = () => {
+    const seg = visto / 1000, hz = recentes.length >= 30 ? hzDe(mediana()) : 0;
+    const media = nQuadros ? nQuadros * 1000 / somaMs : fpsAgora();
+    const l = low1();
+    $("vs-fps").textContent = media ? Math.round(media) : "--";
+    $("vs-low").textContent = "1% low " + (l ? Math.round(l) : "--");
+    $("vs-hz").textContent = "Tela " + (hz ? hz + " Hz" : "--");
+    $("vs-tempo").textContent = tempoTxt(seg) + " aqui";
+    $("vs-resumo").textContent = "ao vivo · " + relogio(seg);
+    // a linha: FPS de cada segundo, com cada engasgo marcado no segundo em que aconteceu
+    const serie = porSegundo.slice();
+    for (const e of engasgos) { const i = Math.min(serie.length - 1, Math.floor(e.t)); if (i >= 0) serie[i] = Math.min(serie[i], e.fps); }
+    if (serie.length < 2) return;
+    const passoX = Math.max(1, Math.ceil(serie.length / 150)), pontos = [];
+    for (let i = 0; i < serie.length; i += passoX) pontos.push(Math.min(...serie.slice(i, i + passoX)));
+    const topo = Math.max(hz || 60, ...pontos) * 1.08;
+    const x = (i) => i / (pontos.length - 1) * W, y = (v) => H - 8 - v / topo * (H - 16);
+    const d = pontos.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    $("vs-linha").setAttribute("d", d); $("vs-area").setAttribute("d", `${d} L${W} ${H} L0 ${H} Z`);
+    $("vs-media").setAttribute("y1", y(media).toFixed(1)); $("vs-media").setAttribute("y2", y(media).toFixed(1));
+    // os três piores engasgos, em ordem de tempo
+    const piores = engasgos.slice().sort((a, b) => a.fps - b.fps).slice(0, 3).sort((a, b) => a.t - b.t);
+    const posX = (t) => (Math.min(pontos.length - 1, Math.floor(t / passoX)) / (pontos.length - 1) * 100).toFixed(2) + "%";
+    const nova = piores.map((e) => e.t.toFixed(1)).join() + "|" + engasgos.length;
+    $("vs-marcas").querySelectorAll("i").forEach((m, k) => { m.style.left = posX(piores[k].t); m.style.top = (y(piores[k].fps) / H * 100).toFixed(2) + "%"; });
+    if (nova === chave) return;
+    chave = nova;
+    const tit = $("vs-tit");
+    if (!engasgos.length) tit.innerHTML = "Nenhum engasgo até agora";
+    else tit.innerHTML = `<em>${engasgos.length}</em> ${engasgos.length === 1 ? "engasgo" : "engasgos"}: o pior foi ${piores.slice().sort((a, b) => a.fps - b.fps)[0].onde}`;
+    $("vs-marcas").innerHTML = piores.map((e, k) => `<i style="left:${posX(e.t)};top:${(y(e.fps) / H * 100).toFixed(2)}%">${k + 1}</i>`).join("");
+    $("vs-quedas").innerHTML = piores.length
+      ? piores.map((e, k) => `<li><i>${k + 1}</i><div><b>${relogio(e.t)} · caiu para ${Math.round(e.fps)} FPS</b><small>você estava ${e.onde.replace(/^(\S+) (.*)$/, "$1 <em>$2</em>")}</small></div></li>`).join("")
+      : `<li class="ok"><i>✓</i><div><b>Liso do começo ao fim</b><small>o navegador desenhou a página sem travar${hz ? `, a <em>${hz} Hz</em>` : ""}</small></div></li>`;
+    requestAnimationFrame(() => { $("vs-marcas").querySelectorAll("i").forEach((m) => m.classList.add("on")); $("vs-quedas").querySelectorAll("li").forEach((li) => li.classList.add("on")); });
+  };
+  let vivoVs = 0;
+  new IntersectionObserver(([e]) => {
+    clearInterval(vivoVs);
+    if (e.isIntersecting) { relatorio(); vivoVs = setInterval(relatorio, 1000); }
+  }, { threshold: 0.15 }).observe($("vs"));
 }
 
 /* animações de CSS param quando a parte sai da tela */
