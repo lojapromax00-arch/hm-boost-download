@@ -10,6 +10,7 @@ precision highp sampler2D;
 out vec4 cor;
 uniform vec2 uRes, uDesl;        // tamanho em pontos; deslocamento da lente (-1..1)
 uniform vec3 uCam, uDir, uLado, uCima;
+uniform float uModo, uSalto, uOnda; uniform vec4 uRato;   // mouse: x, y, tamanho, opacidade
 uniform float uFoco, uRola, uTempo, uNome, uLimpo, uLuz, uLodFino, uNomeT;
 uniform sampler2D uA, uB, uTxt;
 
@@ -21,13 +22,31 @@ float alea(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32);
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(alea(i), alea(i+vec2(1,0)), f.x), mix(alea(i+vec2(0,1)), alea(i+vec2(1,1)), f.x), f.y); }
 
-// as duas telas do app, uma empurrando a outra para cima
+// as duas telas do app (antes e depois do clique), misturadas. Versão simples, para reflexo e luz
 vec3 tela(vec2 uv, float lod){
-  float y = uv.y - uRola * 1.04;
-  vec2 q = vec2(uv.x, y);
-  if (y >= 0.) return textureLod(uA, clamp(q, .001, .999), lod).rgb;
-  if (y > -.04) return vec3(.002, .004, .012);
-  return textureLod(uB, clamp(vec2(uv.x, y + 1.04), .001, .999), lod).rgb;
+  uv = clamp(uv, .001, .999);
+  return mix(textureLod(uA, uv, lod).rgb, textureLod(uB, uv, lod).rgb, uRola);
+}
+float dentro(vec2 u){ vec2 d = abs(u - .5); return smoothstep(.5, .497, max(d.x, d.y)); }
+// onde ler cada tela e quanto da segunda aparece, conforme o tipo de passagem
+void passagem(vec2 uv, out vec2 ua, out vec2 ub, out float m){
+  ua = ub = uv; m = uRola; float pag = step(.168, uv.x);
+  if (uModo == 1.) ub.y -= (1. - uRola) * .03 * pag;                                   // troca de página
+  else if (uModo == 2.) { float r = uRola * 2.2; m = smoothstep(r, r - .05, length((uv - uRato.xy) * vec2(1.778, 1.))) * step(.001, uRola); }   // luz que abre a partir do mouse
+  else if (uModo == 3.) { ub = (uv - .5) / mix(.8, 1., uRola) + .5; m = uRola * max(dentro(ub), step(.999, uRola)); }      // janela abrindo
+  else if (uModo == 4.) { ua = (uv - .5) / mix(1., .8, uRola) + .5; m = 1. - (1. - uRola) * max(dentro(ua), step(uRola, .001)); }   // janela fechando
+  else if (uModo == 5.) {                                                              // a roda do mouse rolando a página
+    float fixo = max(1. - pag, step(.9, uv.x) * step(uv.y, .075)); float y = uv.y + uRola * uSalto * (1. - fixo);
+    ua.y = y; ub.y = y - uSalto * (1. - fixo); m = step(1., y) * (1. - fixo);
+    float f = smoothstep(.93, 1., uRola); ub = mix(ub, uv, step(.999, uRola)); m = max(m, f * step(.999, uRola));
+  }
+}
+float seta(vec2 p){
+  const vec2 v[7] = vec2[7](vec2(0., 0.), vec2(0., .84), vec2(.195, .655), vec2(.32, .95), vec2(.455, .89), vec2(.33, .605), vec2(.60, .605));
+  float d = dot(p - v[0], p - v[0]), s = 1.;
+  for (int i = 0, j = 6; i < 7; j = i, i++) { vec2 e = v[j] - v[i], w = p - v[i]; vec2 b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.); d = min(d, dot(b, b));
+    bvec3 c = bvec3(p.y >= v[i].y, p.y < v[j].y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s *= -1.; }
+  return s * sqrt(d);
 }
 float caixa(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 
@@ -95,9 +114,9 @@ void main(){
   float tz = -o.z / min(d.z, -1e-4);
   vec3 h = o + d * tz;
   vec2 uv = vec2((h.x / M.x) * .5 + .5, .5 - ((h.y - CY) / M.y) * .5);
-  float ya = uv.y - uRola * 1.04;
-  vec3 ta = texture(uA, vec2(uv.x, ya), uLodFino).rgb, tb = texture(uB, vec2(uv.x, ya + 1.04), uLodFino).rgb;
-  vec3 img = ya >= 0. ? ta : (ya > -.04 ? vec3(.002, .004, .012) : tb);
+  vec2 ua, ub; float mb; passagem(uv, ua, ub, mb);
+  vec3 ta = texture(uA, clamp(ua, .0005, .9995), uLodFino).rgb, tb = texture(uB, clamp(ub, .0005, .9995), uLodFino).rgb;
+  vec3 img = mix(ta, tb, mb);
   float px = tz * ang / max(-d.z, .25) * .75;
 
   bool chao = d.y < -1e-4; float tf = chao ? -o.y / d.y : 1e9;
@@ -149,6 +168,19 @@ void main(){
       m += tela(clamp(uv + vec2(cos(q) * .62, sin(q)) * r, 0., 1.), log2(1. + 78. * perto) + .4 * perto); }
     img = mix(img, m / 12., smoothstep(0., .25, perto));
   }
+  // o mouse que usa o app
+  if (uRato.w > 0. && naTela > 0.) {
+    vec2 q = (uv - uRato.xy) * vec2(1.7778, 1.); float lp = px / (2. * M.y);
+    if (uOnda > 0. && uOnda < 1.) { float rr = .012 + .062 * (1. - pow(1. - uOnda, 3.)), dq = length(q);
+      float al = (1. - uOnda) * uRato.w; img = mix(img, vec3(.45, .70, 1.), al * .55 * smoothstep(lp, -lp, dq - rr));
+      img = mix(img, vec3(1.), al * .9 * smoothstep(lp + .0035, 0., abs(dq - rr))); }
+    vec2 k = q / uRato.z;
+    if (abs(k.x - .3) < 1.2 && abs(k.y - .5) < 1.4) { float ls = lp / uRato.z;
+      img *= 1. - .38 * uRato.w * smoothstep(.20, -.12, seta(k - vec2(.05, .09)));
+      float sd = seta(k);
+      img = mix(img, vec3(.004, .006, .014), uRato.w * smoothstep(ls, -ls, sd - .055));
+      img = mix(img, vec3(1.), uRato.w * smoothstep(ls, -ls, sd)); }
+  }
   img *= mix(1., uLuz * (1. - .42 * dot(n - vec2(.35, .5), n - vec2(.35, .5)) * .6), step(uLuz, .999));
   c = mix(c, img, naTela);
   c = mix(c, vec3(.902, .922, .965), uLimpo);
@@ -180,7 +212,7 @@ export function criarCena(canvas, { forcar = false } = {}) {
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  const u = {}; for (const n of ["uRes", "uDesl", "uCam", "uDir", "uLado", "uCima", "uFoco", "uRola", "uTempo", "uNome", "uLimpo", "uLuz", "uLodFino", "uNomeT", "uA", "uB", "uTxt"]) u[n] = gl.getUniformLocation(prog, n);
+  const u = {}; for (const n of ["uRes", "uDesl", "uCam", "uDir", "uLado", "uCima", "uFoco", "uModo", "uSalto", "uOnda", "uRato", "uRola", "uTempo", "uNome", "uLimpo", "uLuz", "uLodFino", "uNomeT", "uA", "uB", "uTxt"]) u[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uTxt, 2);
 
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
@@ -224,7 +256,7 @@ export function criarCena(canvas, { forcar = false } = {}) {
       const cx = -lz * dy, cy = lz * dx - lx * dz, cz = lx * dy;
       gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform2f(u.uDesl, v.desl[0], v.desl[1]);
       gl.uniform3f(u.uCam, ...cam); gl.uniform3f(u.uDir, dx, dy, dz); gl.uniform3f(u.uLado, lx, 0, lz); gl.uniform3f(u.uCima, cx, cy, cz);
-      gl.uniform1f(u.uFoco, v.foco); gl.uniform1f(u.uRola, v.rola); gl.uniform1f(u.uTempo, v.tempo); gl.uniform1f(u.uNome, v.nome); gl.uniform1f(u.uLimpo, v.limpo); gl.uniform1f(u.uLuz, v.luz);
+      gl.uniform1f(u.uFoco, v.foco); gl.uniform1f(u.uRola, v.rola); gl.uniform1f(u.uModo, v.modo || 0); gl.uniform1f(u.uSalto, v.salto || 0); gl.uniform1f(u.uOnda, v.onda || 0); gl.uniform4f(u.uRato, ...(v.rato || [0, 0, 1, 0])); gl.uniform1f(u.uTempo, v.tempo); gl.uniform1f(u.uNome, v.nome); gl.uniform1f(u.uLimpo, v.limpo); gl.uniform1f(u.uLuz, v.luz);
       gl.uniform1f(u.uLodFino, -.35); gl.uniform1f(u.uNomeT, v.nomeT);
       const A = telas[v.a], B = telas[v.b];
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A ? A.tex : vazia);

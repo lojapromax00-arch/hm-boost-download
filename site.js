@@ -29,35 +29,97 @@ const subir = (el, v) => {
 
 /* ───── roteiro: onde a câmera fica em cada parada ─────
    x, y: ponto da tela do monitor que ela olha (0,0 = meio) · w: quanto do mundo cabe na largura (menor = mais perto)
-   g, e: graus para o lado e para cima · sx, sy: onde esse ponto aparece na janela (-1 a 1) · tela: qual foto está no monitor */
+   g, e: graus para o lado e para cima · sx, sy: onde esse ponto aparece na janela (-1 a 1) */
 const PC = [
-  { x: .55, y: .11, w: .17, g: 0, e: 0, sx: 0, sy: 0, tela: 0, luz: .42 },
-  { x: 0, y: .30, w: 7.3, g: 0, e: 2.5, sx: 0, sy: .17, tela: 0, nome: 1 },
-  { x: 0, y: 0, w: 4.75, g: -24, e: 3, sx: .43, sy: 0, tela: 0 },
-  { x: 0, y: 0, w: 4.6, g: 22, e: 1, sx: -.43, sy: 0, tela: 1 },
-  { x: 0, y: -.08, w: 4.9, g: -30, e: -6, sx: .43, sy: -.02, tela: 2 },
-  { x: 0, y: 0, w: 4.7, g: 26, e: 7, sx: -.43, sy: 0, tela: 3 },
-  { x: 0, y: 0, w: 3.72, g: 0, e: 0, sx: 0, sy: -.07, tela: 4 },
-  { x: 0, y: 0, w: 4.6, g: -20, e: 9, sx: .43, sy: 0, tela: 5 },
-  { x: 0, y: -.04, w: 4.9, g: 30, e: -5, sx: -.43, sy: 0, tela: 6 },
-  { x: .90, y: -.372, w: .10, g: 0, e: 0, sx: 0, sy: 0, tela: 7, limpo: 1 },
+  { x: .55, y: .11, w: .17, g: 0, e: 0, sx: 0, sy: 0, luz: .42 },
+  { x: 0, y: .30, w: 7.3, g: 0, e: 2.5, sx: 0, sy: .17, nome: 1 },
+  { x: 0, y: 0, w: 4.75, g: -24, e: 3, sx: .43, sy: 0 },
+  { x: 0, y: 0, w: 4.6, g: 22, e: 1, sx: -.43, sy: 0 },
+  { x: 0, y: -.08, w: 4.9, g: -30, e: -6, sx: .43, sy: -.02 },
+  { x: 0, y: 0, w: 4.7, g: 26, e: 7, sx: -.43, sy: 0 },
+  { x: 0, y: 0, w: 3.72, g: 0, e: 0, sx: 0, sy: -.07 },
+  { x: 0, y: 0, w: 4.6, g: -20, e: 9, sx: .43, sy: 0 },
+  { x: 0, y: -.04, w: 4.9, g: 30, e: -5, sx: -.43, sy: 0 },
+  { x: .90, y: -.372, w: .10, g: 0, e: 0, sx: 0, sy: 0, limpo: 1 },
 ];
 const emPe = (s, i) => i === 0 ? { ...s, w: .085 } : i === 9 ? { ...s, w: .06 }
   : i === 1 ? { ...s, w: 4.3, y: .25, sy: .12 }
   : { ...s, x: 0, y: 0, w: i === 6 ? 3.35 : 3.9, g: s.g * .8, sx: 0, sy: .40 };
-const FIM = [{ x: 0, y: .2, w: 10.5, g: -16, e: 5, sx: 0, sy: .16, tela: 0, nome: 1 }, { x: 0, y: .26, w: 7.2, g: 0, e: 1.5, sx: 0, sy: .30, tela: 0, nome: 1 }];
+const FIM = [{ x: 0, y: .2, w: 10.5, g: -16, e: 5, sx: 0, sy: .16, nome: 1 }, { x: 0, y: .26, w: 7.2, g: 0, e: 1.5, sx: 0, sy: .30, nome: 1 }];
 const FIMPE = [{ ...FIM[0], w: 6.2, sy: .3 }, { ...FIM[1], w: 4.3, sy: .36 }];
 
 // quanto de rolagem cada parte usa, em alturas de janela: [parada, viagem até a próxima]
-const TEMPO = [[.12, 1.35], [.35, .9], [.75, .85], [.75, .85], [.75, .85], [.85, .95], [.8, .95], [.75, .85], [.75, 1.25], [.12, 0]];
+const TEMPO = [[.12, 1.35], [.35, .9], [1.7, .85], [1.15, .85], [.75, .85], [.85, .95], [.8, .95], [.95, .85], [1, 1.3], [.12, 0]];
 const INI = []; let TOTAL = 0; for (const [p, v] of TEMPO) { INI.push(TOTAL); TOTAL += p + v; }
 const filme = $("filme"), fim = $("fim"), claro = $("claro"), recursos = $("recursos"), trilho = $("trilho");
 filme.style.height = `${(TOTAL + 1) * 100}vh`;
 $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 
+/* ───── o mouse que usa o app dentro do monitor ─────
+   A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
+   Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
+const PT = { "otimizar":[0.2725,0.4133], "confirmar":[0.6216,0.6664], "fechar-pronto":[0.6257,0.6776], "menu-diagnostico":[0.0719,0.1945], "corrigir":[0.5383,0.5454], "manter":[0.6173,0.5526], "menu-jogo":[0.0719,0.597], "chave":[0.5473,0.9463], "menu-fallen":[0.0719,0.6311], "aplicar":[0.9088,0.1017], "menu-partida":[0.0719,0.5628], "salto":0.5244, "menu-drivers":[0.0719,0.7811], "atualizar":[0.259,0.6059], "menu-painel":[0.0719,0.1604] };
+const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
+const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
+// modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha
+const PASSOS = [
+  { p: naParada(2, .10), em: "otimizar", foto: T.confirma, ms: 240 },
+  { p: naParada(2, .30), em: "confirmar", foto: T.ot1, ms: 240 },
+  { p: naParada(2, .46), foto: T.ot2, ms: 420 },
+  { p: naParada(2, .60), foto: T.pronto, ms: 260 },
+  { p: naParada(2, .80), em: "fechar-pronto", foto: T.inicio2, ms: 320 },
+  { p: naViagem(2, .36), em: "menu-diagnostico", foto: T.diag, modo: 1, ms: 340 },
+  { p: naParada(3, .30), em: "corrigir", foto: T.diag1, ms: 240 },
+  { p: naParada(3, .64), em: "manter", foto: T.diag2, ms: 320 },
+  { p: naViagem(3, .36), em: "menu-jogo", foto: T.jogo, modo: 1, ms: 340 },
+  { p: naParada(4, .45), em: "chave", foto: T.jogo2, ms: 200 },
+  { p: naViagem(4, .36), em: "menu-fallen", foto: T.fallen, modo: 1, ms: 340 },
+  { p: naParada(5, .32), em: "aplicar", foto: T.fallen2, ms: 360 },
+  { p: naViagem(5, .34), foto: T.cs2, modo: 3, ms: 460 },
+  { p: naViagem(6, .38), foto: T.partida, modo: 4, ms: 460 },
+  { p: naViagem(7, .36), em: "menu-drivers", foto: T.drivers, modo: 1, ms: 340 },
+  { p: naParada(8, .30), em: "atualizar", foto: T.drivers2, ms: 240 },
+  { p: naParada(8, .66), foto: T.drivers3, ms: 320 },
+  { p: naViagem(8, .13), em: "menu-painel", foto: T.claro, modo: 2, ms: 700 },
+];
+const RODA = [naParada(7, .28), naParada(7, .74)];                    // enquanto o mouse rola o relatório
+// paradas do mouse: cada clique, mais os lugares onde ele só descansa
+const RATO = [{ p: naViagem(1, .30), xy: [.66, .93] }, ...PASSOS.filter((s) => s.em).map((s) => ({ p: s.p, xy: PT[s.em], clica: 1 })),
+  { p: naParada(5, .70), xy: [.70, .62] }, { p: naViagem(5, .26), xy: [.70, .62] }, { p: naViagem(6, .46), xy: [.60, .70] }, { p: RODA[0], xy: [.63, .60] }, { p: RODA[1], xy: [.63, .60] }].sort((a, b) => a.p - b.p);
+const passoEm = (p) => { let n = -1; while (n + 1 < PASSOS.length && p >= PASSOS[n + 1].p) n++; return n; };
+const app = { n: -1, a: 0, b: 0, r: 1, modo: 0, t0: 0, ms: 300, onda: 0 };
+let mexendo = false;
+function usarApp(p, t) {
+  const n = passoEm(p), fotoDe = (k) => k < 0 ? T.inicio : PASSOS[k].foto;
+  const roda = fotoDe(n) === T.partida ? lim((p - RODA[0]) / (RODA[1] - RODA[0])) : 0;
+  if (n !== app.n) {
+    const frente = n === app.n + 1, volta = n === app.n - 1, q = frente ? PASSOS[n] : volta ? PASSOS[app.n] : null;
+    app.a = app.r < .5 ? app.a : app.b; app.b = fotoDe(n); app.t0 = t; app.ms = calmo ? 1 : q ? q.ms : 260;
+    if (app.a === T.partida && app.rodou > .5) app.a = T.partida2;
+    // na volta, janela que abriu fecha, e a que fechou abre
+    app.modo = !q ? 0 : frente ? q.modo || 0 : ({ 1: 1, 3: 4, 4: 3 })[q.modo] || 0;
+    if (frente && q.em && !calmo) app.onda = t;
+    app.n = n;
+  }
+  if (cena && !(cena.telas[app.b] && cena.telas[app.b].pronta)) app.t0 = t;    // a foto ainda está chegando: espera com a anterior
+  const l = lim((t - app.t0) / app.ms); app.r = 1 - (1 - l) ** 3; app.rodou = roda;
+  const onda = app.onda ? lim((t - app.onda) / 480) : 0; if (onda >= 1) app.onda = 0;
+  mexendo = l < 1 || app.onda > 0;
+  const s = { a: app.a, b: app.b, rola: app.r, modo: app.modo, onda };
+  if (app.b === T.partida && roda > 0 && app.r === 1) Object.assign(s, { a: T.partida, b: T.partida2, rola: roda, modo: 5 });
+  // o mouse
+  let k = 0; while (k < RATO.length - 2 && p >= RATO[k + 1].p) k++;
+  const A = RATO[k], B = RATO[k + 1], cheg = B.p - (B.clica ? .035 : 0), sai = Math.max(A.p + (A.clica ? .03 : 0), cheg - .62), m = macio(lim((p - sai) / Math.max(.01, cheg - sai)));
+  const dx = B.xy[0] - A.xy[0], dy = B.xy[1] - A.xy[1], arco = Math.sin(Math.PI * m) * .07;
+  const aperta = Math.max(0, ...RATO.map((c) => c.clica ? 1 - Math.abs(p - c.p) / .03 : 0));
+  const some = Math.max(lim((naViagem(1, .34) - p) / .08), Math.min(lim((p - naViagem(5, .26)) / .06), lim((naViagem(6, .54) - p) / .06)), lim((p - naViagem(8, .24)) / .08));
+  s.rato = [A.xy[0] + dx * m - dy * arco * .56, A.xy[1] + dy * m + dx * arco, (retrato ? .088 : .066) * (1 - .16 * aperta), 1 - some];
+  return s;
+}
+
 /* ───── cena ───── */
 const pequeno = Math.min(innerWidth, innerHeight) < 600;
-const FOTOS = ["f-inicio", "f-diagnostico", "f-modo-jogo", "f-fallen", null, "f-partida", "f-drivers", "f-inicio-claro"].map((n) => n && `img/${n}${pequeno ? "-m" : ""}.webp`);
+const FOTOS = Object.keys(T).map((n) => n === "cs2" ? null : `img/u-${n}${pequeno ? "-m" : ""}.webp`);
 const q = new URLSearchParams(location.search);
 let cena = q.has("leve") ? null : criarCena($("cena"), { forcar: q.has("3d") });
 let sujo = true;
@@ -80,12 +142,13 @@ function pintarJogo(t) {
   jx.fillStyle = "rgba(235,235,245,.6)"; jx.font = '600 14px "Segoe UI",system-ui'; jx.fillText("FPS", 1194, 66);
   return true;
 }
-foto.onload = () => { if (pintarJogo(0) && cena) { cena.dinamica(4, jogo); marcar(); } };
+foto.onload = () => { if (pintarJogo(0) && cena) { cena.dinamica(T.cs2, jogo); marcar(); } };
 
 const leve = $("leve-tela"); let imgs = [];
+const setaLeve = document.createElement("div"); setaLeve.className = "seta"; setaLeve.innerHTML = '<svg viewBox="-1 -1 16 24"><path d="M0 0v17l4-3.7 2.5 6 2.7-1.2-2.5-5.7h5.5z"/></svg>';
 function modoLeve() {
   cena = null; raiz.classList.remove("com3d"); raiz.classList.add("sem3d");
-  imgs = FOTOS.map((f, i) => { const im = f ? new Image() : jogo; if (f) { im.alt = ""; im.src = f; } else foto.src = "img/cs2-mirage.jpg"; im.style.visibility = i ? "hidden" : ""; leve.append(im); return im; });
+  imgs = FOTOS.map((f, i) => { const im = f ? new Image() : jogo; if (f) { im.alt = ""; im.src = f; } else foto.src = "img/cs2-mirage.jpg"; im.style.visibility = i ? "hidden" : ""; leve.append(im); return im; }); leve.append(setaLeve);
   marcar();
 }
 if (cena) {
@@ -125,7 +188,7 @@ function entre(A, B, t) {
   const r = B.w / A.w, pe = r > 3 || r < 1 / 3 ? (w - A.w) / (B.w - A.w) : k;
   const m = (c, d = 0) => mix(A[c] ?? d, B[c] ?? d, k);
   return { x: mix(A.x, B.x, pe), y: mix(A.y, B.y, pe), w, g: m("g"), e: m("e"), sx: mix(A.sx, B.sx, pe), sy: mix(A.sy, B.sy, pe), nome: m("nome"), luz: m("luz", 1),
-    limpo: (B.limpo || 0) * lim((k - .86) / .14), a: A.tela, b: B.tela, rola: A.tela === B.tela ? 0 : macio(lim(B.limpo ? t / .34 : (t - .18) / .64)) };
+    limpo: (B.limpo || 0) * lim((k - .86) / .14) };
 }
 let mx = 0, my = 0, mxs = 0, mys = 0;
 if (matchMedia("(hover: hover)").matches && !calmo) addEventListener("pointermove", (e) => { mx = e.clientX / LJ * 2 - 1; my = e.clientY / AJ * 2 - 1; marcar(); }, { passive: true });
@@ -139,14 +202,14 @@ function fotografar(s, t) {
   const ay = 1.34 + s.y;
   const cam = [s.x + Math.sin(g) * Math.cos(e) * dist, Math.max(.16, ay + Math.sin(e) * dist), Math.cos(g) * Math.cos(e) * dist];
   if (cena) {
-    if (esquenta >= 0) { cena.desenhar({ cam: [0, 1.5, 7], alvo: [0, 1.4, 0], desl: [0, 0], foco, rola: 0, a: esquenta, b: esquenta, nome: 1, limpo: 0, luz: 1, tempo: 0, nomeT: 1 }); esquenta = -1; }
-    cena.desenhar({ cam, alvo: [s.x, ay, 0], desl: [s.sx, s.sy], foco, rola: s.rola, a: s.a, b: s.b, nome: s.nome, limpo: s.limpo, luz: s.luz, tempo: t / 1000, nomeT: retrato ? .48 : 1 });
+    if (esquenta >= 0) { cena.desenhar({ cam: [0, 1.5, 7], alvo: [0, 1.4, 0], desl: [0, 0], foco, rola: 1, a: esquenta, b: esquenta, nome: 1, limpo: 0, luz: 1, tempo: 0, nomeT: 1 }); esquenta = -1; }
+    cena.desenhar({ cam, alvo: [s.x, ay, 0], desl: [s.sx, s.sy], foco, rola: s.rola, modo: s.modo, salto: PT.salto, onda: s.onda, rato: s.rato, a: s.a, b: s.b, nome: s.nome, limpo: s.limpo, luz: s.luz, tempo: t / 1000, nomeT: retrato ? .48 : 1 });
   } else {
     const px = LJ * 3.2 / w, esc = Math.min(px / 1000, 7), perto = px / 1000 > 7 ? 7 : esc;
     leve.style.transform = `translate(${(s.sx * LJ / 2).toFixed(1)}px, ${(-s.sy * AJ / 2).toFixed(1)}px) scale(${perto.toFixed(4)}) rotateY(${(-s.g * .8).toFixed(2)}deg) translate(${(-s.x / 3.2 * 1000).toFixed(1)}px, ${(s.y / 3.2 * 1000).toFixed(1)}px)`;
     leve.style.setProperty("--limpo", s.limpo ? lim(s.limpo * 1.2) : 0);
-    imgs.forEach((im, i) => { const on = i === s.a || i === s.b; im.style.visibility = on ? "" : "hidden"; if (on) im.style.transform = `translateY(${i === s.a ? -s.rola * 104 : (1 - s.rola) * 104}%)`; });
-    if (s.a === s.b) imgs[s.a].style.transform = "none";
+    imgs.forEach((im, i) => { const on = i === s.a || i === s.b; im.style.visibility = on ? "" : "hidden"; if (on) { im.style.zIndex = i === s.b ? 1 : 0; im.style.opacity = i === s.b ? s.rola.toFixed(3) : 1; } });
+    const [rx, ry, , ro] = s.rato || [0, 0, 0, 0]; setaLeve.style.opacity = ro; setaLeve.style.transform = `translate(${(rx * 1000).toFixed(1)}px, ${(ry * 562).toFixed(1)}px)`;
   }
 }
 
@@ -167,7 +230,7 @@ function textos(p) {
     c.el.style.transform = `translateY(${(-macio(sai) * 12).toFixed(2)}vh)`;
     if (c.t) subir(c.t, c.i ? entra : 1);
     c.resto.forEach((r) => { const k = c.i ? macio(lim((entra - .35) / .65)) : 1; r.style.opacity = k.toFixed(3); r.style.transform = `translateY(${((1 - k) * 34).toFixed(1)}px)`; });
-    if (c.i === 5) conta.textContent = Math.round(mix(281, 306, macio(lim((p - ini + .1) / (parada * .8)))));
+    if (c.i === 5) conta.textContent = Math.round(mix(281, 306, macio(lim((p - naParada(5, .33)) / (parada * .4)))));
     if (c.i === 6) sob = Math.max(sob, Math.min(entra * 1.4, 1) * (1 - sai));
     else if (retrato && c.i > 0) sob = Math.max(sob, Math.min(entra * 1.4, 1) * (1 - sai));
   }
@@ -202,7 +265,7 @@ document.querySelectorAll(".surge").forEach((el) => visto.observe(el));
 const links = [...document.querySelectorAll("#barra nav a")];
 function navegacao(y) {
   const c = claro.getBoundingClientRect();
-  raiz.classList.toggle("dia", c.top < 60 && c.bottom > 60 || (c.top > 0 && pAlvo > INI[9] - .74));
+  raiz.classList.toggle("dia", c.top < 60 && c.bottom > 60 || (c.top > 0 && pAlvo > naViagem(8, .41)));
   raiz.classList.toggle("solto", recursos.getBoundingClientRect().bottom < innerHeight);
   let at = "topo";
   for (const l of links) { const a = $(l.dataset.p); if (a.getBoundingClientRect().top <= AJ * .45) at = l.dataset.p; }
@@ -244,10 +307,11 @@ function quadro(t) {
     const F = retrato ? FIMPE : FIM; s = entre(F[0], F[1], calmo ? 1 : f); subir(fimTit, lim((f - .45) / .45));
   }
   // o vídeo do jogo só toca enquanto está no monitor
-  const comJogo = !!s && noFilme && (s.a === 4 || s.b === 4) && !(s.a === 4 && s.rola === 1) && !(s.b === 4 && s.a !== 4 && s.rola === 0);
+  if (s) Object.assign(s, noFilme ? usarApp(p, t) : { a: T.inicio2, b: T.inicio2, rola: 1, modo: 0 });
+  const comJogo = !!s && noFilme && (s.b === T.cs2 || (s.a === T.cs2 && s.rola < 1));
   if (comJogo !== !!video._on) { video._on = comJogo; if (comJogo && !calmo) { video.play().catch(() => {}); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(aoQuadro); } else video.pause(); }
   if (s && cena) {
-    if (comJogo && (quadroNovo || !video.requestVideoFrameCallback)) { quadroNovo = false; if (pintarJogo(t)) cena.dinamica(4, jogo); }
+    if (comJogo && (quadroNovo || !video.requestVideoFrameCallback)) { quadroNovo = false; if (pintarJogo(t)) cena.dinamica(T.cs2, jogo); }
     // se o PC não acompanha, a cena perde resolução; se nem assim, vira a versão leve
     vistos++; if (dt > 26) lentos++;
     if (vistos >= 40) {
@@ -256,10 +320,10 @@ function quadro(t) {
     }
   }
   if (s) fotografar(s, t);
-  sujo = !parado;
+  sujo = !parado || mexendo;
 }
 addEventListener("resize", () => { medir(); medirTrilho(); ultY = -1; });
 addEventListener("load", () => { medirTrilho(); ultY = -1; });
 medir(); medirTrilho(); textos(0); raiz.classList.add("pronto");
 requestAnimationFrame(quadro);
-if (q.has("3d")) window.hm = { PC, FIM, INI, TEMPO, marcar, get cena() { return cena; } };
+if (q.has("3d")) window.hm = { PASSOS, RATO, app, PC, FIM, INI, TEMPO, marcar, get cena() { return cena; } };
