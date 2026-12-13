@@ -135,13 +135,58 @@
       </div>
     </section>
 
-    <section id="instalar" class="miolo">
-      <h2 class="grande surge">Instalar leva um minuto.</h2>
-      <ol class="passos">
-        <li class="surge"><b>Baixe o instalador</b><p>São só uns 4 MB. Vem direto da página oficial do HM Boost no GitHub.</p></li>
-        <li class="surge"><b>Abra o arquivo</b><p>Se aparecer "O Windows protegeu o computador", clique em <kbd>Mais informações</kbd> e em <kbd>Executar assim mesmo</kbd>. O aviso aparece porque o app é novo e independente.</p></li>
-        <li class="surge"><b>Diga "Sim"</b><p>Ele pede administrador porque muda configurações do Windows. Depois disso, se atualiza sozinho.</p></li>
-      </ol>
+    <section id="instalar">
+      <div class="inst-preso">
+        <div class="inst-txt">
+          <h2 class="grande">Instalar leva um minuto.</h2>
+          <ol class="passos" id="inst-passos">
+            <li data-n="1" class="on"><b>Baixe o instalador</b><p>São só uns 3,5 MB. Vem direto da página oficial do HM Boost no GitHub.</p></li>
+            <li data-n="2"><b>Abra o arquivo</b><p>Se aparecer "O Windows protegeu o computador", clique em <kbd>Mais informações</kbd> e em <kbd>Executar assim mesmo</kbd>. O aviso aparece porque o app é novo e independente.</p></li>
+            <li data-n="3"><b>Diga "Sim"</b><p>Ele pede administrador porque muda configurações do Windows. Depois disso, se atualiza sozinho.</p></li>
+          </ol>
+        </div>
+        <div class="inst-caixa" aria-hidden="true">
+          <div class="inst" id="inst" data-fase="0">
+            <div class="i-nav">
+              <div class="i-nav-topo"><span class="i-aba"><img src="img/logo.svg" alt="">HM Boost</span><span class="i-end">hm-boost-download.vercel.app</span></div>
+              <div class="i-site">
+                <div class="i-site-barra"><img src="img/logo.svg" alt=""><b>HM Boost</b></div>
+                <h4>Windows no ponto para jogar.</h4>
+                <p>O HM Boost olha as peças do seu PC, mostra o que está fora do lugar e arruma.</p>
+                <span class="i-botao" id="i-baixar">Baixar para Windows</span>
+              </div>
+              <div class="i-down">
+                <b>Downloads</b>
+                <div class="i-arq"><i class="i-doc"></i><div><span>HM-Boost-1.21.0-Setup.exe</span><small class="i-mb"><em id="i-mb">0,0</em> de 3,5 MB</small><small class="i-ok">3,5 MB · Concluído</small><span class="i-barra"><span id="i-down"></span></span></div></div>
+                <span class="i-abrir" id="i-arquivo">Abrir arquivo</span>
+              </div>
+            </div>
+            <div class="i-smart">
+              <h5>O Windows protegeu o computador</h5>
+              <p>O Windows SmartScreen impediu o início de um aplicativo não reconhecido.</p>
+              <span class="i-link" id="i-mais">Mais informações</span>
+              <div class="i-det"><p>Aplicativo: HM-Boost-1.21.0-Setup.exe<br>Editor: Editor desconhecido</p></div>
+              <div class="i-smart-pe"><span class="i-sb" id="i-executar">Executar assim mesmo</span><span class="i-sb">Não executar</span></div>
+            </div>
+            <div class="i-escuro"></div>
+            <div class="i-uac">
+              <small>Controle de Conta de Usuário</small>
+              <h5>Deseja permitir que este aplicativo faça alterações no seu dispositivo?</h5>
+              <div class="i-uac-app"><img src="img/logo.svg" alt=""><div><b>HM Boost</b><small>Editor verificado: Desconhecido</small></div></div>
+              <div class="i-uac-pe"><span class="i-sim" id="i-sim">Sim</span><span>Não</span></div>
+            </div>
+            <div class="i-setup">
+              <div class="i-setup-topo"><img src="img/logo.svg" alt=""><b>Instalando o HM Boost</b></div>
+              <span class="i-barra"><span id="i-prog"></span></span>
+              <small id="i-pct">0%</small>
+            </div>
+            <div class="i-app"><img src="img/u-inicio-m.webp" alt="" loading="lazy" decoding="async"></div>
+            <div class="i-tarefas"><i class="i-win"></i><img class="i-tb" src="img/logo.svg" alt=""></div>
+            <span class="i-onda" id="i-onda"></span>
+            <svg class="i-seta" id="i-seta" viewBox="-12 -12 30 36"><circle r="10.5"/><path d="M0 0v17l4-3.7 2.5 6 2.7-1.2-2.5-5.7h5.5z"/></svg>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="perguntas" class="miolo">
@@ -164,7 +209,7 @@
         <div class="pt-topo">
           <div class="pt-media"><b id="vs-fps">--</b><small>FPS de média</small></div>
           <div class="pt-tit"><b id="vs-tit">Medindo o seu navegador…</b>
-            <span class="pt-chips"><span id="vs-low">1% low --</span><span id="vs-hz">Tela --</span><span id="vs-tempo">0 s aqui</span></span></div>
+            <span class="pt-chips"><span id="vs-low">1% low --</span><span id="vs-placa" class="vs-placa"></span><span id="vs-hz">Tela --</span><span id="vs-tempo">0 s aqui</span></span></div>
         </div>
         <div class="pt-graf">
           <svg viewBox="0 0 600 160" preserveAspectRatio="none"><line class="media" x1="0" x2="600" id="vs-media"/><path class="area" id="vs-area"/><path class="linha" id="vs-linha"/></svg>

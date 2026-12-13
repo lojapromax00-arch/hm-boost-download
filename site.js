@@ -49,7 +49,7 @@ const FIM = [{ x: 0, y: .2, w: 10.5, g: -16, e: 5, sx: 0, sy: .16, nome: 1 }, { 
 const FIMPE = [{ ...FIM[0], w: 6.2, sy: .3 }, { ...FIM[1], w: 4.3, sy: .36 }];
 
 // quanto de rolagem cada parte usa, em alturas de janela: [parada, viagem até a próxima]
-const TEMPO = [[.12, 1.35], [.35, .9], [1.7, .85], [1.15, .85], [.75, .85], [.85, .95], [.8, .95], [.95, .85], [1, 1.3], [.12, 0]];
+const TEMPO = [[.12, .85], [.35, .9], [1.7, .85], [1.15, .85], [.75, .85], [.85, .95], [.8, .95], [.95, .85], [1, 1.3], [.12, 0]];
 const INI = []; let TOTAL = 0; for (const [p, v] of TEMPO) { INI.push(TOTAL); TOTAL += p + v; }
 const filme = $("filme"), fim = $("fim"), claro = $("claro"), recursos = $("recursos"), trilho = $("trilho");
 filme.style.height = `${(TOTAL + 1) * 100}vh`;
@@ -58,7 +58,7 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = { "otimizar":[0.2725,0.4133], "confirmar":[0.6216,0.6664], "fechar-pronto":[0.6257,0.6776], "menu-diagnostico":[0.0719,0.1945], "corrigir":[0.5383,0.5454], "manter":[0.6173,0.5526], "menu-jogo":[0.0719,0.597], "chave":[0.5473,0.9463], "menu-fallen":[0.0719,0.6311], "aplicar":[0.9088,0.1017], "menu-partida":[0.0719,0.5628], "salto":0.5244, "menu-drivers":[0.0719,0.7811], "atualizar":[0.259,0.6059], "menu-painel":[0.0719,0.1604] };
+const PT = { "otimizar":[0.2725,0.4133], "confirmar":[0.6216,0.6664], "fechar-pronto":[0.6257,0.6776], "menu-diagnostico":[0.0719,0.1945], "corrigir":[0.5383,0.5454], "manter":[0.6173,0.5526], "menu-jogo":[0.0719,0.597], "chave":[0.5473,0.8108], "menu-fallen":[0.0719,0.6311], "aplicar":[0.9088,0.1017], "menu-partida":[0.0719,0.5628], "salto":0.5244, "menu-drivers":[0.0719,0.7811], "atualizar":[0.259,0.6059], "menu-painel":[0.0719,0.1604] };
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
 // modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha
@@ -145,11 +145,11 @@ function pintarJogo(t) {
 foto.onload = () => { if (pintarJogo(0) && cena) { cena.dinamica(T.cs2, jogo); marcar(); } };
 
 const leve = $("leve-tela"); let imgs = [];
-const setaLeve = document.createElement("div"); setaLeve.className = "seta"; setaLeve.innerHTML = '<svg viewBox="-1 -1 16 24"><path d="M0 0v17l4-3.7 2.5 6 2.7-1.2-2.5-5.7h5.5z"/></svg>';
+const setaLeve = document.createElement("div"); setaLeve.className = "seta"; setaLeve.innerHTML = '<svg viewBox="-12 -12 30 36"><circle r="10.5"/><path d="M0 0v17l4-3.7 2.5 6 2.7-1.2-2.5-5.7h5.5z"/></svg>';
 function modoLeve() {
   cena = null; raiz.classList.remove("com3d"); raiz.classList.add("sem3d");
   imgs = FOTOS.map((f, i) => { const im = f ? new Image() : jogo; if (f) { im.alt = ""; im.src = f; } else foto.src = "img/cs2-mirage.jpg"; im.style.visibility = i ? "hidden" : ""; leve.append(im); return im; }); leve.append(setaLeve);
-  marcar();
+  marcar(); setTimeout(precarregar, 1500);
 }
 if (cena) {
   cena.carregar(0, FOTOS[0]).then(() => {
@@ -169,7 +169,7 @@ function aquecer() {
 let esquenta = -1, precarregou = false;
 function precarregar() {
   if (precarregou) return; precarregou = true;
-  [...document.querySelectorAll(".trilho img")].reduce((p, im) => p.then(() => { im.loading = "eager"; return im.decode().catch(() => {}); }), Promise.resolve());
+  [...document.querySelectorAll(".trilho img, .i-app img")].reduce((p, im) => p.then(() => { im.loading = "eager"; return im.decode().catch(() => {}); }), Promise.resolve());
 }
 
 /* ───── câmera ───── */
@@ -214,6 +214,7 @@ function fotografar(s, t) {
 }
 
 /* ───── textos presos à rolagem ───── */
+let noJogo = false;
 const caps = [...document.querySelectorAll(".quadro > [data-cap]")].map((el) => ({ el, i: +el.dataset.cap, t: el.querySelector(".sobe"), resto: [...el.children].filter((c) => !c.classList.contains("sobe")) }));
 const sombra = $("sombra"), conta = $("conta-fps"); let capAgora = "";
 function textos(p) {
@@ -235,6 +236,9 @@ function textos(p) {
     else if (retrato && c.i > 0) sob = Math.max(sob, Math.min(entra * 1.4, 1) * (1 - sai));
   }
   sombra.style.opacity = sob.toFixed(3);
+  // na tela do jogo o overlay já mostra o FPS: a pastilha do site sai para não ter dois números
+  const jogoNaTela = p > naViagem(5, .1) && p < naViagem(6, .5);
+  if (jogoNaTela !== noJogo) { noJogo = jogoNaTela; document.body.classList.toggle("no-jogo", noJogo); }
   if (nome !== capAgora) { capAgora = nome; document.body.dataset.cap = nome; }
 }
 
@@ -257,6 +261,71 @@ function partesClaras() {
     pals.forEach((s, i) => { const t = lim(k - i); s.style.color = t >= 1 ? "#0b1020" : t <= 0 ? "#c9d1e2" : `rgb(${mix(201, 11, t) | 0},${mix(209, 16, t) | 0},${mix(226, 32, t) | 0})`; });
   }
   if (!calmo) itens.forEach((li) => { const b = li.getBoundingClientRect(); if (b.top < AJ * 1.05 && b.bottom > 0) li.style.setProperty("--x", `${(macio(lim((b.top - AJ * .55) / (AJ * .5))) * 16).toFixed(2)}vw`); });
+  instalar();
+}
+/* ───── instalar: a rolagem leva o mouse por baixar, abrir, "Executar assim mesmo" e "Sim" ───── */
+const inst = $("inst"), instSec = $("instalar"), instCaixa = inst.parentElement, instPassos = [...$("inst-passos").children];
+const iSeta = $("i-seta"), iOnda = $("i-onda"), iDown = $("i-down"), iMb = $("i-mb"), iProg = $("i-prog"), iPct = $("i-pct");
+// k = quanto da parte já rolou (0 a 1); cada clique muda a fase, e o CSS faz a transição como no Windows
+const CLIQUES = [{ k: .10, alvo: "i-baixar" }, { k: .31, alvo: "i-arquivo" }, { k: .42, alvo: "i-mais" }, { k: .53, alvo: "i-executar" }, { k: .66, alvo: "i-sim" }, { k: .87 }];
+const BAIXA = [.11, .24], INSTALA = [.67, .85];
+let instPos = null, instFase = -1, instMb = "", instPct = "";
+function instMedir() {
+  inst.style.transform = `scale(${(instCaixa.clientWidth / 1000).toFixed(4)})`;
+  const pos = (id) => { let el = $(id), x = el.offsetWidth * .5, y = el.offsetHeight * .6; while (el && el !== inst) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
+  instPos = [[690, 560], ...CLIQUES.map((c) => c.alvo ? pos(c.alvo) : [930, 590])];
+}
+function instalar() {
+  const r = instSec.getBoundingClientRect();
+  if (r.top > AJ || r.bottom < 0) return;
+  if (!instPos) instMedir();
+  const k = lim(-r.top / (r.height - innerHeight));
+  let fase = 0; while (fase < CLIQUES.length && k >= CLIQUES[fase].k) fase++;
+  if (fase !== instFase) {
+    for (let i = 1; i <= CLIQUES.length; i++) inst.classList.toggle(`f${i}`, fase >= i);
+    if (fase > instFase && instFase >= 0 && CLIQUES[fase - 1].alvo && !calmo) {
+      const [x, y] = instPos[fase]; iOnda.style.transform = `translate(${x}px, ${y}px)`;
+      iOnda.classList.remove("vai"); void iOnda.offsetWidth; iOnda.classList.add("vai");
+    }
+    instFase = fase;
+  }
+  // o mouse vai do clique anterior até o próximo e espera em cima do botão
+  const i = Math.min(fase, CLIQUES.length - 1), de = i ? CLIQUES[i - 1].k : 0, ate = CLIQUES[i].k;
+  const ini = i === 1 ? BAIXA[1] + .015 : de + .02, t = calmo ? 1 : macio(lim((k - ini) / Math.max(.01, ate - .02 - ini)));
+  const [ax, ay] = instPos[i], [bx, by] = instPos[i + 1];
+  iSeta.style.transform = `translate(${mix(ax, bx, t).toFixed(1)}px, ${mix(ay, by, t).toFixed(1)}px)`;
+  const d = lim((k - BAIXA[0]) / (BAIXA[1] - BAIXA[0])), q = lim((k - INSTALA[0]) / (INSTALA[1] - INSTALA[0]));
+  iDown.style.transform = `scaleX(${d.toFixed(3)})`; inst.classList.toggle("baixou", d >= 1);
+  const mb = (d * 3.5).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
+  iProg.style.transform = `scaleX(${q.toFixed(3)})`; const pc = `${Math.round(q * 100)}%`; if (pc !== instPct) iPct.textContent = instPct = pc;
+  const passo = k < BAIXA[1] ? 0 : fase < 4 ? 1 : 2;
+  instPassos.forEach((li, j) => li.classList.toggle("on", j === passo));
+}
+
+/* ───── preparar o navegador ─────
+   Na primeira vez que o navegador desenha certas coisas (o título saindo, a sombra atrás do texto, a parte clara)
+   ele para uns 0,2 s. Aqui isso acontece escondido, um pedaço por vez, logo depois de abrir, antes de a pessoa rolar. */
+let esquentou = false;
+function esquentarHTML() {
+  if (esquentou || scrollY > innerHeight * .5) return; esquentou = true;
+  const caixa = document.createElement("div"); caixa.className = "esquenta"; caixa.setAttribute("aria-hidden", "true");
+  const copia = (el) => { const c = el.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); c.querySelectorAll("img").forEach((im) => { im.loading = "eager"; }); return c; };
+  const partes = [
+    () => { const h = caps.find((c) => c.i === 0); if (h) { h.el.style.opacity = ".999"; h.el.style.transform = "translateY(-.01vh)"; } },
+    () => { sombra.style.opacity = ".004"; const c = caps.find((x) => x.i === 6); if (c) { c.el.style.visibility = "visible"; c.el.style.opacity = ".004"; } },
+    () => { const d = document.createElement("div"); d.className = "esq-claro"; const f = copia(figs[0]); f.style.transform = "translateY(6vh) rotate(3deg) scale(.94)"; d.append(copia(trilho.querySelector(".trilho-abre")), f, copia(figs[1]), copia(man.parentElement)); caixa.append(d); },
+    // a área de trabalho do Instalar, em cada estado (navegador, aviso azul, "Sim", instalando, app aberto)
+    ...["", "f1 baixou", "f1 f2 f3", "f1 f2 f3 f4", "f1 f2 f3 f4 f5", "f1 f2 f3 f4 f5 f6"].map((e) => () => {
+      const w = instCaixa.clientWidth || 800, c = copia(instCaixa); c.style.width = `${w}px`;
+      c.firstElementChild.className = `inst ${e}`; c.firstElementChild.style.transform = `scale(${(w / 1000).toFixed(4)})`; caixa.append(c);
+    }),
+  ];
+  document.body.append(caixa);
+  const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+  partes.reduce((pr, parte) => pr.then(() => new Promise((r) => setTimeout(r, 220))).then(async () => {
+    if (scrollY > innerHeight * .5) return;
+    parte(); await quadros(); caixa.replaceChildren(); textos(Math.max(0, p)); marcar();
+  }), Promise.resolve()).then(() => caixa.remove());
 }
 const visto = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); visto.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll(".surge").forEach((el) => visto.observe(el));
@@ -274,7 +343,7 @@ function navegacao(y) {
 
 /* ───── um quadro por vez, e só quando algo mudou ───── */
 let pAlvo = 0, p = -1, fAlvo = 0, f = 0, ultT = 0, ultY = -1, lentos = 0, vistos = 0;
-const fimTit = fim.querySelector(".sobe");
+const fimTit = fim.querySelector(".sobe"), palco = $("palco"); let palcoSobe = 0;
 function quadro(t) {
   requestAnimationFrame(quadro);
   const dt = Math.min(64, t - ultT); ultT = t;
@@ -285,6 +354,9 @@ function quadro(t) {
     const r = fim.getBoundingClientRect(); fAlvo = lim((innerHeight - r.top) / (r.height * .86));
     const ab = calmo ? 1 : macio(lim((pAlvo - TOTAL + .30) / .28)); claro.style.setProperty("--abre", ab.toFixed(3)); claro.classList.toggle("cheio", y >= filme.offsetHeight - innerHeight - 1);
     partesClaras(); navegacao(y);
+    // no fim da página o rodapé empurra o texto para cima: a cena sobe junto, para o título não cobrir o monitor
+    const sobe = Math.min(0, fim.getBoundingClientRect().bottom - innerHeight);
+    if (sobe !== palcoSobe) { palcoSobe = sobe; palco.style.transform = sobe ? `translate3d(0,${sobe.toFixed(1)}px,0)` : ""; }
   }
   if (!sujo && !video._on) return;
   const k = calmo ? 1 : 1 - Math.exp(-dt / 95);
@@ -322,8 +394,9 @@ function quadro(t) {
   if (s) fotografar(s, t);
   sujo = !parado || mexendo;
 }
-addEventListener("resize", () => { medir(); medirTrilho(); ultY = -1; });
-addEventListener("load", () => { medirTrilho(); ultY = -1; });
+addEventListener("resize", () => { medir(); medirTrilho(); instPos = null; ultY = -1; });
+addEventListener("load", () => { medirTrilho(); instPos = null; ultY = -1; });
 medir(); medirTrilho(); textos(0); raiz.classList.add("pronto");
+setTimeout(esquentarHTML, 900);
 requestAnimationFrame(quadro);
 if (q.has("3d")) window.hm = { PASSOS, RATO, app, PC, FIM, INI, TEMPO, marcar, get cena() { return cena; } };

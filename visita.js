@@ -4,6 +4,16 @@ const $ = (id) => document.getElementById(id);
   const caixa = $("hmov"), num = $("hmov-fps"), dica = $("hmov-dica");
   const HZ = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 160, 165, 170, 180, 200, 240, 280, 300, 360, 480, 500];
   const inicio = performance.now();
+  // a placa de vídeo de quem visita, pelo nome que o próprio navegador dá (fica só aqui, não vai para lugar nenhum)
+  const placa = (() => {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl"), ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      let n = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+      const angle = n.match(/^ANGLE \(([^,]+), (.+?)(?: \(0x[0-9a-f]+\))?(?: Direct3D| OpenGL| Vulkan|,|\)$)/i); if (angle) n = angle[2];
+      n = n.replace(/\b(NVIDIA|AMD|Intel\(R\)|ATI Technologies Inc\.|Apple)\s+/gi, "").replace(/\s*\(TM\)|\s*\(R\)/g, "").replace(/\/PCIe.*$/, "").trim();
+      return n && n.length < 40 && !/swiftshader|llvmpipe|basic render|microsoft/i.test(n) ? n : "";
+    } catch { return ""; }
+  })();
   let ult = 0, visto = 0, ruimAte = 0;
   const recentes = [];                    // intervalos dos últimos quadros (FPS de agora e mediana)
   const hist = new Uint32Array(1001);     // todos os intervalos da visita, em passos de 0,25 ms (para o 1% low)
@@ -40,7 +50,8 @@ const $ = (id) => document.getElementById(id);
         if (t - inicio > 1500) {
           nQuadros++; somaMs += dt; hist[Math.min(1000, Math.round(dt * 4))]++;
           // engasgo = um quadro que demorou bem mais que o normal desta tela
-          if (dt > Math.max(mediana() * 2.5, 34)) {
+          // nos primeiros 5 s o próprio site prepara a placa de vídeo (fotos, vídeo, 3D): parada do site, não do PC
+          if (t - inicio > 5000 && dt > Math.max(mediana() * 2.5, 34)) {
             ruimAte = t + 700;
             const fps = 1000 / dt, seg = visto / 1000, ant = engasgos[engasgos.length - 1];
             if (ant && seg - ant.t < 1.5) ant.fps = Math.min(ant.fps, fps);
@@ -98,6 +109,7 @@ const $ = (id) => document.getElementById(id);
     $("vs-fps").textContent = media ? Math.round(media) : "--";
     $("vs-low").textContent = "1% low " + (l ? Math.round(l) : "--");
     $("vs-hz").textContent = "Tela " + (hz ? hz + " Hz" : "--");
+    if (placa) $("vs-placa").textContent = placa;
     $("vs-tempo").textContent = tempoTxt(seg) + " aqui";
     $("vs-resumo").textContent = "ao vivo · " + relogio(seg);
     // a linha: FPS de cada segundo, com cada engasgo marcado no segundo em que aconteceu

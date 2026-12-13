@@ -177,9 +177,12 @@ void main(){
     vec2 k = q / uRato.z;
     if (abs(k.x - .3) < 1.2 && abs(k.y - .5) < 1.4) { float ls = lp / uRato.z;
       img *= 1. - .38 * uRato.w * smoothstep(.20, -.12, seta(k - vec2(.05, .09)));
-      float sd = seta(k);
-      img = mix(img, vec3(.004, .006, .014), uRato.w * smoothstep(ls, -ls, sd - .055));
-      img = mix(img, vec3(1.), uRato.w * smoothstep(ls, -ls, sd)); }
+      // seta azul de contorno branco com um círculo claro na ponta: não se confunde com o mouse de quem visita
+      float hl = length(k), sd = seta(k);
+      img = mix(img, vec3(1.), uRato.w * .07 * smoothstep(ls, -ls, hl - .46));
+      img = mix(img, vec3(1.), uRato.w * .55 * smoothstep(ls * 1.4, 0., abs(hl - .46)));
+      img = mix(img, vec3(1.), uRato.w * smoothstep(ls, -ls, sd - .075));
+      img = mix(img, vec3(.003, .15, 1.), uRato.w * smoothstep(ls, -ls, sd)); }
   }
   img *= mix(1., uLuz * (1. - .42 * dot(n - vec2(.35, .5), n - vec2(.35, .5)) * .6), step(uLuz, .999));
   c = mix(c, img, naTela);
