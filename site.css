@@ -294,6 +294,7 @@ body.no-jogo .hmov.on, body.no-jogo .hmov-dica { opacity: 0; transform: translat
 .fim-txt h2 { font-size: clamp(44px, 7vw, 120px); letter-spacing: -.05em; line-height: .92; margin-bottom: 28px; }
 footer { position: relative; z-index: 1; background: #030611; color: #8f9ab3; font-size: 13.5px; padding: 44px 0 90px; }
 footer .miolo { display: grid; gap: 12px; } footer p { max-width: 90ch; } footer a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+footer .direitos { margin-top: 10px; padding-top: 16px; border-top: 1px solid rgba(143,154,179,.18); color: #b4bdd1; }
 
 /* ───── celular e telas em pé ───── */
 @media (max-width: 980px) { #barra nav { display: none; } #barra { grid-template-columns: auto 1fr; } .pegar { grid-column: 2; } }
