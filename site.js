@@ -1,4 +1,5 @@
 import { criarCena } from "./cena.js";
+import { flash } from "./interacao.js";
 
 const $ = (id) => document.getElementById(id);
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,7 +32,7 @@ const subir = (el, v) => {
    x, y: ponto da tela do monitor que ela olha (0,0 = meio) · w: quanto do mundo cabe na largura (menor = mais perto)
    g, e: graus para o lado e para cima · sx, sy: onde esse ponto aparece na janela (-1 a 1) */
 const PC = [
-  { x: .55, y: .11, w: .17, g: 0, e: 0, sx: 0, sy: 0, luz: .42 },
+  { x: 0, y: .1, w: 5.8, g: -24, e: 5, sx: .40, sy: .07 },
   { x: 0, y: .30, w: 7.3, g: 0, e: 2.5, sx: 0, sy: .17, nome: 1 },
   { x: 0, y: 0, w: 4.75, g: -24, e: 3, sx: .43, sy: 0 },
   { x: 0, y: 0, w: 4.6, g: 22, e: 1, sx: -.43, sy: 0 },
@@ -42,7 +43,7 @@ const PC = [
   { x: 0, y: -.04, w: 4.9, g: 30, e: -5, sx: -.43, sy: 0 },
   { x: .90, y: -.372, w: .10, g: 0, e: 0, sx: 0, sy: 0, limpo: 1 },
 ];
-const emPe = (s, i) => i === 0 ? { ...s, w: .085 } : i === 9 ? { ...s, w: .06 }
+const emPe = (s, i) => i === 0 ? { ...s, w: 4.7, g: -14, sx: 0, sy: .6 } : i === 9 ? { ...s, w: .06 }
   : i === 1 ? { ...s, w: 4.3, y: .25, sy: .12 }
   : { ...s, x: 0, y: 0, w: i === 6 ? 3.35 : 3.9, g: s.g * .8, sx: 0, sy: .40 };
 const FIM = [{ x: 0, y: .2, w: 10.5, g: -16, e: 5, sx: 0, sy: .16, nome: 1 }, { x: 0, y: .26, w: 7.2, g: 0, e: 1.5, sx: 0, sy: .30, nome: 1 }];
@@ -58,10 +59,10 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = { "otimizar":[0.2725,0.4133], "confirmar":[0.6216,0.6664], "fechar-pronto":[0.6257,0.6776], "menu-diagnostico":[0.0719,0.1945], "corrigir":[0.5383,0.5454], "manter":[0.6173,0.5526], "menu-jogo":[0.0719,0.597], "chave":[0.5473,0.8108], "menu-fallen":[0.0719,0.6311], "aplicar":[0.9088,0.1017], "menu-partida":[0.0719,0.5628], "salto":0.5244, "menu-drivers":[0.0719,0.7811], "atualizar":[0.259,0.6059], "menu-painel":[0.0719,0.1604] };
+const PT = { "otimizar":[0.2725,0.4133], "confirmar":[0.6216,0.6664], "fechar-pronto":[0.6257,0.6776], "menu-diagnostico":[0.0719,0.1884], "corrigir":[0.2903,0.6475], "manter":[0.6173,0.5526], "menu-jogo":[0.0719,0.6091], "chave":[0.5473,0.8151], "menu-fallen":[0.0719,0.6421], "aplicar":[0.9088,0.1017], "menu-partida":[0.0719,0.5762], "salto":0.5244, "menu-drivers":[0.0719,0.803], "atualizar":[0.259,0.5986], "menu-painel":[0.0719,0.1555] };
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
-// modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha
+// modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha · 6 flash do CS (na volta, só troca)
 const PASSOS = [
   { p: naParada(2, .10), em: "otimizar", foto: T.confirma, ms: 240 },
   { p: naParada(2, .30), em: "confirmar", foto: T.ot1, ms: 240 },
@@ -80,7 +81,7 @@ const PASSOS = [
   { p: naViagem(7, .36), em: "menu-drivers", foto: T.drivers, modo: 1, ms: 340 },
   { p: naParada(8, .30), em: "atualizar", foto: T.drivers2, ms: 240 },
   { p: naParada(8, .66), foto: T.drivers3, ms: 320 },
-  { p: naViagem(8, .13), em: "menu-painel", foto: T.claro, modo: 2, ms: 700 },
+  { p: naViagem(8, .13), em: "menu-painel", foto: T.claro, modo: 6, ms: 700 },
 ];
 const RODA = [naParada(7, .28), naParada(7, .74)];                    // enquanto o mouse rola o relatório
 // paradas do mouse: cada clique, mais os lugares onde ele só descansa
@@ -98,6 +99,8 @@ function usarApp(p, t) {
     if (app.a === T.partida && app.rodou > .5) app.a = T.partida2;
     // na volta, janela que abriu fecha, e a que fechou abre
     app.modo = !q ? 0 : frente ? q.modo || 0 : ({ 1: 1, 3: 4, 4: 3 })[q.modo] || 0;
+    // a flash: o app troca para o claro escondido pelo clarão; sem flash (pouco movimento, ou outra ainda no ar) vira a luz que abre do mouse
+    if (app.modo === 6) { const cobre = flash(); if (cobre >= 0) { app.t0 = t + cobre + 60; app.ms = 240; app.modo = 0; } else app.modo = 2; }
     if (frente && q.em && !calmo) app.onda = t;
     app.n = n;
   }
@@ -296,7 +299,7 @@ function instalar() {
   iSeta.style.transform = `translate(${mix(ax, bx, t).toFixed(1)}px, ${mix(ay, by, t).toFixed(1)}px)`;
   const d = lim((k - BAIXA[0]) / (BAIXA[1] - BAIXA[0])), q = lim((k - INSTALA[0]) / (INSTALA[1] - INSTALA[0]));
   iDown.style.transform = `scaleX(${d.toFixed(3)})`; inst.classList.toggle("baixou", d >= 1);
-  const mb = (d * 3.5).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
+  const mb = (d * 3.6).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
   iProg.style.transform = `scaleX(${q.toFixed(3)})`; const pc = `${Math.round(q * 100)}%`; if (pc !== instPct) iPct.textContent = instPct = pc;
   const passo = k < BAIXA[1] ? 0 : fase < 4 ? 1 : 2;
   instPassos.forEach((li, j) => li.classList.toggle("on", j === passo));

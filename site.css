@@ -329,3 +329,53 @@ footer .miolo { display: grid; gap: 12px; } footer p { max-width: 90ch; } footer
 
 /* a placa de quem visita no relatório: só aparece se o navegador disser o nome */
 .vs-placa:empty { display: none; }
+
+/* ───── 14/12: o que a pessoa pode mexer (interacao.js) ───── */
+/* a flash do CS: granada desenhada aqui e o clarão por cima de tudo */
+#flash { position: fixed; inset: 0; z-index: 40; pointer-events: none; visibility: hidden; overflow: hidden; }
+#flash.on { visibility: visible; }
+.fb-tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fb-luz { position: absolute; inset: 0; opacity: 0; background: radial-gradient(130% 100% at 50% 56%, #fff 0 55%, #f3f0e6 100%); will-change: opacity; }
+/* F = flash, como no bind dele */
+.tecla-f { margin-top: 20px; display: inline-flex; align-items: center; gap: 11px; padding: 7px 15px 7px 7px; border: 0; border-radius: 13px; background: rgba(255, 255, 255, .08); color: #c3cce0; font: inherit; font-size: 14.5px; cursor: pointer; transition: background .2s, color .2s; }
+.tecla-f:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.tecla-f kbd { min-width: 34px; text-align: center; padding: 6px 10px; font-weight: 700; box-shadow: 0 3px 0 #8d96aa; transition: transform .1s, box-shadow .1s; }
+.tecla-f:active kbd { transform: translateY(2px); box-shadow: 0 1px 0 #8d96aa; }
+.tecla-f.usou span::after { content: " · de novo?"; color: #8fa0bf; }
+/* a mira do FalleN no lugar do mouse, só na parte dele, e o marcador de acerto */
+.com-mouse body[data-cap="Config do FalleN"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 7v6M16 19v6M7 16h6M19 16h6' stroke='%23000' stroke-opacity='.85' stroke-width='4.2' stroke-linecap='square'/%3E%3Cpath d='M16 7v6M16 19v6M7 16h6M19 16h6' stroke='%23fafa32' stroke-width='2.2'/%3E%3C/svg%3E") 16 16, crosshair; }
+.acerto { position: fixed; z-index: 21; width: 30px; height: 30px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 4l7 7M26 4l-7 7M4 26l7-7M26 26l-7-7' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* telas de "Mais telas" que inclinam com o mouse */
+.com-mouse .trilho figure img { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.com-mouse .trilho figure.inclina img { transition-duration: .14s; }
+/* botões de baixar que puxam um pouco para o cursor */
+.com-mouse .botao.baixar, .com-mouse .pegar { transition: background .25s, transform .25s, translate .35s cubic-bezier(.2, .8, .2, 1); }
+/* a pastilha de FPS arrasta para os cantos, como o overlay do app */
+.hmov { touch-action: none; }
+.hmov.arrasta { transition: opacity .4s; cursor: grabbing; }
+.hmov[data-canto="sd"] { top: calc(84px + env(safe-area-inset-top)); bottom: auto; }
+.hmov[data-canto="ie"] { left: var(--margem); right: auto; }
+.hmov-aviso { position: absolute; right: 0; bottom: calc(100% + 8px); width: max-content; max-width: 250px; font-size: 12.5px; font-weight: 600; line-height: 1.35; background: var(--azul); padding: 8px 12px; border-radius: 10px; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.hmov-aviso.on { opacity: 1; }
+.hmov[data-canto="sd"] .hmov-dica, .hmov[data-canto="sd"] .hmov-aviso { bottom: auto; top: calc(100% + 8px); }
+.hmov[data-canto="ie"] .hmov-dica, .hmov[data-canto="ie"] .hmov-aviso { right: auto; left: 0; }
+
+/* ───── tela inicial (14/12): monitor em 3D à direita, texto em coluna à esquerda ───── */
+.abre { justify-content: center; align-items: flex-start; gap: 0; padding-top: 110px; padding-bottom: clamp(40px, 8vh, 90px); }
+.abre::before { inset: 0 auto 0 0; width: 62vw; background: linear-gradient(90deg, rgba(3, 12, 40, .78) 0, rgba(3, 14, 48, .5) 55%, transparent); }
+.abre-selo { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 99px; font-size: 14.5px; font-weight: 600; color: #dce7ff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); margin-bottom: clamp(18px, 3vh, 30px); }
+.abre-selo i { width: 8px; height: 8px; border-radius: 50%; background: #5ea2ff; box-shadow: 0 0 0 4px rgba(94, 162, 255, .22); }
+.abre h1 { font-size: clamp(50px, min(6.6vw, 13vh), 132px); line-height: .92; max-width: 7.2em; }
+.abre-txt { max-width: 24em; margin-top: clamp(20px, 3.4vh, 34px); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; color: #cfd9ef; }
+.abre-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 4vh, 40px); }
+.botao.vidro { color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.botao.vidro:hover { background: rgba(255, 255, 255, .18); }
+.botao.vidro span { display: inline-block; margin-left: 6px; transition: transform .25s; } .botao.vidro:hover span { transform: translateY(3px); }
+.abre > small { display: block; margin-top: 14px; font-size: 13.5px; opacity: .78; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .abre { justify-content: flex-end; padding-bottom: clamp(28px, 5vh, 56px); }
+  .abre::before { inset: 38% 0 0; width: auto; background: linear-gradient(0deg, rgba(3, 12, 40, .82) 40%, transparent); }
+  .abre h1 { font-size: clamp(46px, 13.4vw, 104px); }
+  .abre-selo { display: none; }
+}

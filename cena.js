@@ -85,12 +85,51 @@ vec3 fundo(vec3 o, vec3 d, float borra, float ang){
   }
   return c;
 }
+// o pé do monitor em 3D (14/12, pedido dele): coluna e base de alumínio escuro, achadas por distância (só dentro da caixa delas)
+float cxa(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - r; }
+float pe(vec3 p){
+  float col = cxa(p - vec3(0., .66, -.21), vec3(.115, .64, .032), .028);
+  vec2 q = abs(p.xz - vec2(0., -.13)) - vec2(.36, .12);
+  float dxz = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .1;
+  vec2 w = vec2(dxz, abs(p.y - .024) - .024);
+  float base = min(max(w.x, w.y), 0.) + length(max(w + .014, 0.)) - .014;
+  return min(col, base);
+}
+vec3 peNormal(vec3 p){ const vec2 k = vec2(1., -1.) * .0015;
+  return normalize(k.xyy * pe(p + k.xyy) + k.yyx * pe(p + k.yyx) + k.yxy * pe(p + k.yxy) + k.xxx * pe(p + k.xxx)); }
+vec3 peCor(vec3 p, vec3 d, vec3 n){
+  vec3 alb = vec3(.20, .23, .30);
+  vec3 r = reflect(d, n); float fr = .04 + .96 * pow(1. - max(dot(n, -d), 0.), 5.);
+  // o que o metal reflete: chão escuro, parede azul acesa atrás, faixa clara em cima
+  vec3 amb = mix(vec3(.004, .006, .014), HALO * .12, smoothstep(-.3, .45, r.y)) + vec3(.5, .6, .9) * .45 * smoothstep(.75, .98, r.y);
+  amb += HALO * .5 * pow(max(-r.z, 0.), 2.) * smoothstep(-.2, .3, r.y);
+  vec3 c = alb * (.2 + .8 * max(n.y, 0.)) * .05 + amb * mix(.35, 1., fr);
+  // luz da tela que chega por cima na frente da base
+  vec3 lt = vec3(0., CY - .5, .25) - p; float dl = length(lt); lt /= dl;
+  vec3 tl = tela(vec2(.5), 6.) ;
+  c += tl * (max(dot(n, lt), 0.) * .5 + pow(max(dot(reflect(-lt, n), -d), 0.), 40.) * 1.6) * step(-.02, p.z) / (1. + dl * dl * 2.);
+  // contorno azul da parede de trás
+  c += HALO * .55 * pow(1. - max(dot(n, -d), 0.), 3.) * smoothstep(-.4, .2, -n.z + n.y * .3);
+  // escuro onde encosta no chão e onde a coluna encontra a base
+  c *= mix(.45, 1., smoothstep(0., .07, p.y)) * mix(.6, 1., smoothstep(.04, .2, abs(p.y - .05) + length(p.xz - vec2(0., -.21)) * .3));
+  return c;
+}
 // pé e corpo do monitor, por cima do que já foi desenhado
 vec3 objetos(vec3 c, vec3 o, vec3 d, float borra, float ang){
+  // o pé: raio contra a caixa que o envolve, e só lá dentro procura a superfície
+  {
+    vec3 bmin = vec3(-.47, -.01, -.37), bmax = vec3(.47, 1.32, .1);
+    vec3 inv = 1. / (d + vec3(1e-6)), t0 = (bmin - o) * inv, t1 = (bmax - o) * inv;
+    vec3 tn = min(t0, t1), tf = max(t0, t1); float ta = max(max(tn.x, tn.y), max(tn.z, 0.)), tb = min(min(tf.x, tf.y), tf.z);
+    if (ta < tb) {
+      // anda pela distância e guarda o ponto que passou mais perto (borda macia, sem serrilhado)
+      float t = ta, eps = max(ang, .0004) * .8, perto = 1e9, tp = ta;
+      for (int i = 0; i < 56; i++) { float h = pe(o + d * t); float k = h / (eps * t); if (k < perto) { perto = k; tp = t; } if (k < .2 || t > tb) break; t += max(h, eps * t * .5); }
+      float cobre = smoothstep(1.2, .2, perto);
+      if (cobre > 0.) { vec3 p = o + d * tp; c = mix(c, peCor(p, d, peNormal(p)), cobre); }
+    }
+  }
   if (abs(d.z) > 1e-4) {
-    float ts = (-.16 - o.z) / d.z; vec3 q = o + d * ts; float px = ts * ang * 1.2 + borra * .01;
-    float m = smoothstep(px, -px, abs(q.x) - .13) * step(0., q.y) * step(q.y, CY);
-    if (ts > 0.) c = mix(c, vec3(.010, .015, .030) + HALO * (.10 * smoothstep(.05, .13, abs(q.x)) + .05 * smoothstep(.6, 0., q.y)), m);
     // corpo: várias fatias finas fazem a espessura
     for (int i = 4; i >= 0; i--) {
       float z = -.014 * float(i); float tc = (z - o.z) / d.z; if (tc <= 0.) continue;
@@ -153,8 +192,8 @@ void main(){
         }
       }
       c += rc * min(fr * 2.4 + .10, 1.);
-      float sombra = smoothstep(.06, -.02, caixa(p.xz - vec2(0., -.12), vec2(.52, .24), .1));
-      c = mix(c, vec3(.010, .015, .030) + E * .05, sombra * .9);
+      float sombra = smoothstep(.16, -.04, caixa(p.xz - vec2(0., -.13), vec2(.46, .22), .1));
+      c *= 1. - sombra * .75;
       c *= smoothstep(9.5, 7.5, rr);
     } else c = fundo(o, d, 0., ang);
   } else if (naTela < 1.) c = fundo(o, d, 0., ang);
