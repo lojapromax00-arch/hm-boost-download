@@ -92,7 +92,7 @@ if (calmo && dicaF) dicaF.hidden = true;
 /* ───── a mira do FalleN como cursor, na parte dele ───── */
 if (mouse && !calmo) {
   addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || document.body.dataset.cap !== "Config do FalleN" || e.target.closest("a, button, #barra")) return;
+    if (e.button !== 0 || document.body.dataset.cap !== "Config de pro" || e.target.closest("a, button, #barra")) return;
     const m = document.createElement("i"); m.className = "acerto"; m.style.left = `${e.clientX}px`; m.style.top = `${e.clientY}px`;
     document.body.append(m); m.animate([{ transform: "translate(-50%, -50%) scale(.6)", opacity: 1 }, { transform: "translate(-50%, -50%) scale(1.15)", opacity: 1, offset: .35 }, { transform: "translate(-50%, -50%) scale(1.25)", opacity: 0 }],
       { duration: 380, easing: "ease-out" }).finished.then(() => m.remove());
