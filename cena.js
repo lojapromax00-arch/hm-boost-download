@@ -12,11 +12,11 @@ uniform vec2 uRes, uDesl;        // tamanho em pontos; deslocamento da lente (-1
 uniform vec3 uCam, uDir, uLado, uCima;
 uniform float uModo, uSalto, uOnda; uniform vec4 uRato;   // mouse: x, y, tamanho, opacidade
 uniform float uFoco, uRola, uTempo, uNome, uLimpo, uLuz, uLodFino, uNomeT;
-uniform sampler2D uA, uB, uTxt;
+uniform sampler2D uA, uB, uTxt, uDob;
 
 const vec2 M = vec2(1.6, .9);          // metade da tela do monitor
 const float CY = 1.34;                 // altura do centro da tela
-const vec3 HALO = vec3(.035, .20, .95);
+const vec3 HALO = vec3(.072, .080, .100);  // luz atrás do monitor: grafite, sem azul
 
 float alea(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -50,28 +50,25 @@ float seta(vec2 p){
 }
 float caixa(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 
-// o que fica atrás: parede de aletas, luz em volta do monitor e o nome gigante
+// o que fica atrás: parede com as dobras, luz em volta do monitor e o nome gigante
 vec3 fundo(vec3 o, vec3 d, float borra, float ang){
   vec3 c = vec3(0.);
-  // parede curva, feita de aletas como as de um dissipador
+  // parede curva
   vec2 oc = o.xz - vec2(0., 1.5); float R = 9.5;
   float a = dot(d.xz, d.xz), b = dot(oc, d.xz), k = dot(oc, oc) - R*R;
   float t = (-b + sqrt(max(b*b - a*k, 0.))) / a;
   vec3 p = o + d * t;
-  float th = atan(p.x, -(p.z - 1.5));
-  float passo = th * 11.;
-  float f = fract(passo) - .5;
-  float larg = clamp(t * ang * 1.2 + borra * .10, .006, .45);
-  float face = smoothstep(.47 + larg, .47 - larg, abs(f)) * (.62 + .38 * smoothstep(-.5, .5, f * sign(th)));
-  float lado = smoothstep(.022 + larg, 0., abs(f * sign(th) + .455)) * .030 / (.022 + larg);
-  // a fita de luz atrás do monitor acende a parede no meio e some para os lados
-  float luz = exp(-(p.x * p.x * .050 + (p.y - 1.5) * (p.y - 1.5) * .085));
-  float alt = smoothstep(-.1, .5, p.y);
-  c += HALO * luz * mix(.6, 1., alt) * (face * .105 + lado * .34 + .004);
-  c += vec3(.0026, .0044, .0120) * (face * .5 + lado * 1.2) * exp(-max(p.y, 0.) * .2);
+  // as dobras do app (img/dobras.webp) forram a parede: a banda azul fica à direita, e à esquerda elas voltam sem o azul
+  float th = atan(p.x, -(p.z - 1.5)), at = abs(th);
+  vec2 ud = vec2(.40 + at * .74, clamp(1. - (p.y + .5) / 8.6, .002, .998));
+  float lodD = log2(max(t * ang * 2048. * .74 / R, 1.)) + borra * 1.6;
+  vec3 dob = textureLod(uDob, vec2(min(ud.x, .998), ud.y), lodD).rgb;
+  float cinza = dot(dob, vec3(.25, .55, .2));
+  dob = mix(vec3(cinza) * vec3(.98, 1., 1.05), dob, smoothstep(-.02, .06, th));
+  c += dob * 1.15 * smoothstep(1.75, 1.05, at) * mix(.35, 1., smoothstep(-.2, 1.6, p.y)) * smoothstep(8., 5.2, p.y);
   // neblina clara em volta do monitor
   vec3 w = vec3(0., CY, -.35) - o; float tm = max(dot(w, d), 0.); float dist = length((w - d * tm) * vec3(.62, 1., 1.));
-  c += HALO * .13 * exp(-dist * dist * .6) + HALO * .030 / (1. + dist * dist * 1.6);
+  c += HALO * .09 * exp(-dist * dist * .6) + HALO * .030 / (1. + dist * dist * 1.6);
 
   // o nome, de pé atrás do monitor
   if (d.z < -1e-3 && uNome > 0.) {
@@ -80,7 +77,7 @@ vec3 fundo(vec3 o, vec3 d, float borra, float ang){
     if (tn > 0. && uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) {
       float lod = log2(max(tn * ang * 2048. / (8.4 * uNomeT), 1.)) + borra;
       float m = textureLod(uTxt, vec2(uv.x, 1. - uv.y), lod).r;
-      c = mix(c, mix(vec3(.30, .52, 1.), vec3(.86, .93, 1.), smoothstep(0., .9, uv.y)), m * uNome);
+      c = mix(c, mix(vec3(.40, .41, .44), vec3(.92, .92, .94), smoothstep(0., .9, uv.y)), m * uNome);
     }
   }
   return c;
@@ -98,10 +95,10 @@ float pe(vec3 p){
 vec3 peNormal(vec3 p){ const vec2 k = vec2(1., -1.) * .0015;
   return normalize(k.xyy * pe(p + k.xyy) + k.yyx * pe(p + k.yyx) + k.yxy * pe(p + k.yxy) + k.xxx * pe(p + k.xxx)); }
 vec3 peCor(vec3 p, vec3 d, vec3 n){
-  vec3 alb = vec3(.20, .23, .30);
+  vec3 alb = vec3(.22, .22, .235);
   vec3 r = reflect(d, n); float fr = .04 + .96 * pow(1. - max(dot(n, -d), 0.), 5.);
-  // o que o metal reflete: chão escuro, parede azul acesa atrás, faixa clara em cima
-  vec3 amb = mix(vec3(.004, .006, .014), HALO * .12, smoothstep(-.3, .45, r.y)) + vec3(.5, .6, .9) * .45 * smoothstep(.75, .98, r.y);
+  // o que o metal reflete: chão escuro, parede acesa atrás, faixa clara em cima
+  vec3 amb = mix(vec3(.006, .006, .007), HALO * .12, smoothstep(-.3, .45, r.y)) + vec3(.62, .64, .70) * .45 * smoothstep(.75, .98, r.y);
   amb += HALO * .5 * pow(max(-r.z, 0.), 2.) * smoothstep(-.2, .3, r.y);
   vec3 c = alb * (.2 + .8 * max(n.y, 0.)) * .05 + amb * mix(.35, 1., fr);
   // luz da tela que chega por cima na frente da base
@@ -135,8 +132,8 @@ vec3 objetos(vec3 c, vec3 o, vec3 d, float borra, float ang){
       float z = -.014 * float(i); float tc = (z - o.z) / d.z; if (tc <= 0.) continue;
       vec3 h = o + d * tc; float pc = tc * ang / max(abs(d.z), .25) * .8 + borra * .006;
       float s = caixa(h.xy - vec2(0., CY), M + .035, .07);
-      vec3 cc = i == 0 ? vec3(.004, .005, .009) : vec3(.016, .021, .036);
-      if (i == 0) cc += vec3(.05, .07, .12) * smoothstep(pc + .004, 0., abs(s + .003));
+      vec3 cc = i == 0 ? vec3(.005, .005, .006) : vec3(.022, .022, .025);
+      if (i == 0) cc += vec3(.075, .076, .085) * smoothstep(pc + .004, 0., abs(s + .003));
       c = mix(c, cc, smoothstep(pc, -pc, s));
     }
   }
@@ -225,7 +222,7 @@ void main(){
   }
   img *= mix(1., uLuz * (1. - .42 * dot(n - vec2(.35, .5), n - vec2(.35, .5)) * .6), step(uLuz, .999));
   c = mix(c, img, naTela);
-  c = mix(c, vec3(.902, .922, .965), uLimpo);
+  c = mix(c, vec3(.930, .930, .939), uLimpo);
 
   c = clamp(c, 0., 1.);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
@@ -254,12 +251,12 @@ export function criarCena(canvas, { forcar = false } = {}) {
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  const u = {}; for (const n of ["uRes", "uDesl", "uCam", "uDir", "uLado", "uCima", "uFoco", "uModo", "uSalto", "uOnda", "uRato", "uRola", "uTempo", "uNome", "uLimpo", "uLuz", "uLodFino", "uNomeT", "uA", "uB", "uTxt"]) u[n] = gl.getUniformLocation(prog, n);
-  gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uTxt, 2);
+  const u = {}; for (const n of ["uRes", "uDesl", "uCam", "uDir", "uLado", "uCima", "uFoco", "uModo", "uSalto", "uOnda", "uRato", "uRola", "uTempo", "uNome", "uLimpo", "uLuz", "uLodFino", "uNomeT", "uA", "uB", "uTxt", "uDob"]) u[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.uniform1i(u.uTxt, 2); gl.uniform1i(u.uDob, 4);
 
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   const nova = () => {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); // sempre na 3: criar textura não pode soltar a da parede
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
@@ -270,7 +267,7 @@ export function criarCena(canvas, { forcar = false } = {}) {
     gl.texImage2D(gl.TEXTURE_2D, 0, interno, gl.RGBA, gl.UNSIGNED_BYTE, fonte); gl.generateMipmap(gl.TEXTURE_2D);
   };
   const vazia = nova();
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([9, 14, 30, 255])); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([15, 16, 18, 255])); gl.generateMipmap(gl.TEXTURE_2D);
 
   // o nome gigante é desenhado com a mesma letra do site
   const letreiro = document.createElement("canvas"); letreiro.width = 2048; letreiro.height = 512;
@@ -281,6 +278,10 @@ export function criarCena(canvas, { forcar = false } = {}) {
     x.fillText("HM Boost", 1024, 440); }
   const tNome = nova(); subir(tNome, letreiro, gl.RGBA8);
 
+  // as dobras da parede ficam sempre ligadas na unidade 4
+  const tDob = nova(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([15, 16, 18, 255])); gl.generateMipmap(gl.TEXTURE_2D);
+  const prender = () => { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, tDob); }; prender();
+
   const telas = [];
   const api = {
     gl, telas,
@@ -289,6 +290,7 @@ export function criarCena(canvas, { forcar = false } = {}) {
       const img = await (await fetch(url)).blob(); const bmp = await createImageBitmap(img, { colorSpaceConversion: "none" });
       t.tex = nova(); subir(t.tex, bmp); bmp.close(); t.pronta = true;
     },
+    async parede(url) { const bmp = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: "none" }); subir(tDob, bmp); bmp.close(); prender(); },
     dinamica(i, fonte) { const t = telas[i] && telas[i].din ? telas[i] : (telas[i] = { tex: nova(), din: true, pronta: true }); subir(t.tex, fonte); },
     tamanho(w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h); },
     desenhar(v) {

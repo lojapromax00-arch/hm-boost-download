@@ -32,7 +32,7 @@ const subir = (el, v) => {
    x, y: ponto da tela do monitor que ela olha (0,0 = meio) · w: quanto do mundo cabe na largura (menor = mais perto)
    g, e: graus para o lado e para cima · sx, sy: onde esse ponto aparece na janela (-1 a 1) */
 const PC = [
-  { x: 0, y: .1, w: 5.8, g: -24, e: 5, sx: .40, sy: .07 },
+  { x: 0, y: .1, w: 6.3, g: -24, e: 5, sx: .47, sy: .05 },
   { x: 0, y: .30, w: 7.3, g: 0, e: 2.5, sx: 0, sy: .17, nome: 1 },
   { x: 0, y: 0, w: 4.75, g: -24, e: 3, sx: .43, sy: 0 },
   { x: 0, y: 0, w: 4.6, g: 22, e: 1, sx: -.43, sy: 0 },
@@ -59,7 +59,7 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = { "otimizar":[0.2737,0.4434], "confirmar":[0.6204,0.6664], "fechar-pronto":[0.6241,0.6776], "menu-diagnostico":[0.0719,0.2073], "corrigir":[0.2973,0.6475], "manter":[0.6167,0.5526], "menu-jogo":[0.0719,0.4244], "chave":[0.5473,0.8151], "menu-fallen":[0.0864,0.428], "aplicar":[0.9123,0.1017], "menu-partida":[0.0719,0.5488], "salto":0.5244, "menu-drivers":[0.0719,0.6024], "atualizar":[0.2628,0.5695], "menu-painel":[0.0719,0.161] };
+const PT = {"otimizar":[0.2548,0.4779],"confirmar":[0.6204,0.6767],"fechar-pronto":[0.6241,0.6776],"menu-diagnostico":[0.0719,0.2073],"corrigir":[0.9108,0.5331],"manter":[0.6167,0.5526],"menu-jogo":[0.0719,0.4244],"chave":[0.5487,0.8979],"menu-fallen":[0.0864,0.428],"aplicar":[0.2642,0.448],"menu-partida":[0.0719,0.5488],"salto":0.5244,"menu-drivers":[0.0719,0.6024],"atualizar":[0.2642,0.748],"menu-painel":[0.0719,0.161]};
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
 // modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha · 6 flash do CS (na volta, só troca)
@@ -155,7 +155,7 @@ function modoLeve() {
   marcar(); setTimeout(precarregar, 1500);
 }
 if (cena) {
-  cena.carregar(0, FOTOS[0]).then(() => {
+  Promise.all([cena.carregar(0, FOTOS[0]), cena.parede("img/dobras.webp").catch(() => {})]).then(() => {
     raiz.classList.add("com3d"); marcar();
     foto.src = "img/cs2-mirage.jpg";
     // as outras telas entram uma de cada vez, sem travar a primeira
@@ -261,7 +261,7 @@ function partesClaras() {
   const m = man.getBoundingClientRect();
   if (m.top < AJ && m.bottom > 0) {
     const k = lim((AJ * .82 - m.top) / (m.height + AJ * .34)) * pals.length;
-    pals.forEach((s, i) => { const t = lim(k - i); s.style.color = t >= 1 ? "#0b1020" : t <= 0 ? "#c9d1e2" : `rgb(${mix(201, 11, t) | 0},${mix(209, 16, t) | 0},${mix(226, 32, t) | 0})`; });
+    pals.forEach((s, i) => { const t = lim(k - i); s.style.color = t >= 1 ? "#17181b" : t <= 0 ? "#cfd0d5" : `rgb(${mix(207, 23, t) | 0},${mix(208, 24, t) | 0},${mix(213, 27, t) | 0})`; });
   }
   if (!calmo) itens.forEach((li) => { const b = li.getBoundingClientRect(); if (b.top < AJ * 1.05 && b.bottom > 0) li.style.setProperty("--x", `${(macio(lim((b.top - AJ * .55) / (AJ * .5))) * 16).toFixed(2)}vw`); });
   instalar();
@@ -299,7 +299,7 @@ function instalar() {
   iSeta.style.transform = `translate(${mix(ax, bx, t).toFixed(1)}px, ${mix(ay, by, t).toFixed(1)}px)`;
   const d = lim((k - BAIXA[0]) / (BAIXA[1] - BAIXA[0])), q = lim((k - INSTALA[0]) / (INSTALA[1] - INSTALA[0]));
   iDown.style.transform = `scaleX(${d.toFixed(3)})`; inst.classList.toggle("baixou", d >= 1);
-  const mb = (d * 3.6).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
+  const mb = (d * 3.9).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
   iProg.style.transform = `scaleX(${q.toFixed(3)})`; const pc = `${Math.round(q * 100)}%`; if (pc !== instPct) iPct.textContent = instPct = pc;
   const passo = k < BAIXA[1] ? 0 : fase < 4 ? 1 : 2;
   instPassos.forEach((li, j) => li.classList.toggle("on", j === passo));
