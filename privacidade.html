@@ -44,7 +44,8 @@
     <li><b>Intel</b>: baixar o assistente oficial de drivers, quando você pede.</li>
     <li><b>AMD e Realtek</b>: o app só abre a página oficial no seu navegador.</li>
     <li><b>Cloudflare</b>: o teste de internet baixa e envia dados de teste, sem nada seu. Durante partidas de jogos que não são da Valve (ou quando ela não responde), o app também manda um ping por segundo para medir a sua conexão.</li>
-    <li><b>Valve</b>: lista de servidores da Valve para medir o ping, inclusive durante partidas de jogos dela, como o CS2.</li>
+    <li><b>Valve</b>: lista de servidores da Valve para medir o ping, inclusive durante partidas de jogos dela, como o CS2. Na tela Caminho da internet, quando você clica em medir, o app também manda pings para cada equipamento que fica entre o seu PC e o servidor.</li>
+    <li><b>Epic Games</b>: se você escolher Fortnite na tela Caminho da internet, os pings vão para o servidor de teste da Epic no Brasil e para cada equipamento que fica no caminho até ele.</li>
     <li><b>Servidores de DNS públicos</b> (Cloudflare, Google, Quad9): medir quanto cada um demora para responder.</li>
   </ul>
   <p>O app não usa ferramenta de análise de uso, não tem anúncio e não vende nem compartilha dados.</p>
@@ -54,6 +55,10 @@
 
   <h2>Saves dos jogos</h2>
   <p>Em Configurações, "Guardar saves" procura as pastas onde os jogos gravam o progresso (em Documentos, Jogos Salvos e AppData) e mostra o nome e o tamanho de cada uma. A procura só acontece quando você clica. O app copia os jogos que você escolher para a pasta que você escolher, junto com uma lista dos jogos e o nome do computador. Nada disso é enviado pela internet. "Trazer saves" põe de volta só os arquivos que faltam e nunca troca um que já existe.</p>
+
+  <h2>Wi-Fi e relatório para o provedor</h2>
+  <p>Na tela Caminho da internet, o app lê a força do sinal, a faixa, o canal, o padrão e a largura do seu Wi-Fi. O botão "Contar" pede ao Windows a lista das redes em volta. O Windows trata essa lista como localização e pode pedir a sua permissão. O app só conta quantas redes há em cada canal: não mostra, não guarda e não envia o nome delas, nem calcula onde você está.</p>
+  <p>O "Relatório para o provedor" junta a medição do caminho, os seus testes de velocidade, o plano que você digitou e os horários em que a conexão piora. Ele não leva o seu nome, o nome do Wi-Fi nem o endereço da sua internet, e os endereços de fora da sua rede saem sem o final. Se houver um redutor de ping aberto (como NoPing ou ExitLag), o nome dele aparece no relatório, para explicar a rota. Ele só vira arquivo, em Documentos\HM Boost, se você clicar em Salvar, e só sai do seu PC se você mesmo mandar.</p>
 
   <h2>Relatório para o suporte</h2>
   <p>Em Configurações, "Relatório para o suporte" cria um arquivo de texto com a versão do app, a versão do Windows, as peças do PC, as opções, as últimas ações, os códigos de tela azul guardados e os últimos erros. A pasta pessoal aparece como %USERPROFILE%, sem o seu nome de usuário. O arquivo fica em Documentos\HM Boost e só sai do seu PC se você mesmo mandar.</p>
