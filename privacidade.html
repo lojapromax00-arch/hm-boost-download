@@ -28,9 +28,11 @@
     <li>os resultados dos testes de FPS, de internet, do mouse e do teclado (neste, só quantas teclas responderam e quais saíram dobradas, nunca o que você digita);</li>
     <li>os últimos testes de aquecimento (temperatura e consumo da placa de vídeo, ritmo do processador e se houve erro);</li>
     <li>quando você usa o guia da BIOS, qual opção foi mudar e como ela estava antes e depois, para conferir se entrou;</li>
-    <li>quando você limpa os arquivos de travamento, o código, os quatro números de detalhe, a data e o nome do arquivo de cada tela azul, para ainda dar para investigar;</li>
+    <li>quando você limpa os arquivos de travamento, o código, os quatro números de detalhe, a data e o nome do arquivo de cada tela azul, para ainda dar para investigar; se o Windows apontou um driver, também o nome dele;</li>
+    <li>quando você usa a tela Achar o defeito, o dia em que abriu o teste de memória e o resultado do último conserto do Windows (os nomes dos arquivos do sistema que foram consertados);</li>
     <li>as suas preferências e um registro de erros do próprio app.</li>
   </ul>
+  <p>No teste do microfone, a gravação de 5 segundos fica só na memória do app, para você ouvir. Ela não vira arquivo, não é enviada e some quando você sai da tela.</p>
   <p>Nada disso é enviado para o HM Boost nem para ninguém. Não existe servidor do HM Boost recebendo dados.</p>
 
   <h2>Com quem o app conversa pela internet</h2>
@@ -38,7 +40,7 @@
   <ul>
     <li><b>GitHub</b>: procurar e baixar atualizações do HM Boost.</li>
     <li><b>NVIDIA</b>: saber o driver mais novo para o modelo da sua placa de vídeo e baixar esse driver. Vai só o modelo da placa.</li>
-    <li><b>Microsoft</b>: procurar drivers pelo Windows Update e buscar o ícone de apps da Microsoft Store. Na tela Programas, a ferramenta oficial da Microsoft (winget) procura versões novas e baixa, para atualizar ou instalar, cada programa que você escolher do endereço do próprio fabricante.</li>
+    <li><b>Microsoft</b>: procurar drivers pelo Windows Update e buscar o ícone de apps da Microsoft Store. Na tela Programas, a ferramenta oficial da Microsoft (winget) procura versões novas e baixa, para atualizar ou instalar, cada programa que você escolher do endereço do próprio fabricante. Na tela Achar o defeito, a mesma ferramenta instala o Visual C++ e o DirectX da Microsoft, e o conserto do Windows baixa dela os arquivos bons.</li>
     <li><b>Intel</b>: baixar o assistente oficial de drivers, quando você pede.</li>
     <li><b>AMD e Realtek</b>: o app só abre a página oficial no seu navegador.</li>
     <li><b>Cloudflare</b>: o teste de internet baixa e envia dados de teste, sem nada seu. Durante partidas de jogos que não são da Valve (ou quando ela não responde), o app também manda um ping por segundo para medir a sua conexão.</li>
