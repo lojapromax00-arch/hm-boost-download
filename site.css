@@ -297,7 +297,7 @@ footer .miolo { display: grid; gap: 12px; } footer p { max-width: 90ch; } footer
 footer .direitos { margin-top: 10px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1); color: #b9bbc2; }
 
 /* ───── celular e telas em pé ───── */
-@media (max-width: 980px) { #barra nav { display: none; } #barra { grid-template-columns: auto 1fr; } .pegar { grid-column: 2; } }
+@media (max-width: 1120px) { #barra nav { display: none; } #barra { grid-template-columns: auto 1fr; } .pegar { grid-column: 2; } }
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .abre h1 { font-size: clamp(52px, 16.4vw, 130px); }
   .abre-pe { flex-direction: column; align-items: flex-start; gap: 24px; } .abre-pe > div { text-align: left; }
@@ -380,3 +380,14 @@ footer .direitos { margin-top: 10px; padding-top: 16px; border-top: 1px solid rg
   .abre h1 { font-size: clamp(46px, 13.4vw, 104px); }
   .abre-selo { display: none; }
 }
+
+/* ───── tudo o que vem dentro ───── */
+.v-num, .v-mb { font-style: normal; }
+#tudo { padding: clamp(70px, 12vh, 150px) 0 clamp(30px, 6vh, 80px); }
+.tudo-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 7vh, 80px) clamp(30px, 4vw, 72px); margin-top: clamp(40px, 7vh, 80px); }
+.tudo-grade h3 { font-size: 24px; letter-spacing: -.025em; line-height: 1.15; padding-bottom: 18px; border-bottom: 2px solid var(--tinta); }
+.tudo-grade li { padding: 14px 0; border-bottom: 1px solid var(--risco); }
+.tudo-grade b { display: block; font-size: 17.5px; font-weight: 650; }
+.tudo-grade span { display: block; margin-top: 2px; font-size: 15.5px; line-height: 1.4; color: var(--tinta2); }
+@media (max-width: 1000px) { .tudo-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .tudo-grade { grid-template-columns: minmax(0, 1fr); } }

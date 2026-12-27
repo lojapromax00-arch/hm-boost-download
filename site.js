@@ -7,6 +7,7 @@ const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const macio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const raiz = document.documentElement;
+let MB = 4.5;   // tamanho do instalador; o de verdade chega logo abaixo
 
 // Versão mais nova direto do GitHub, para o botão baixar o instalador na hora.
 fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases/latest")
@@ -15,7 +16,11 @@ fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases
     const exe = (rel.assets || []).find((a) => /\.exe$/i.test(a.name));
     if (!exe) return;
     document.querySelectorAll(".baixar").forEach((a) => { a.href = exe.browser_download_url; });
-    $("info-baixar").textContent = `Versão ${String(rel.tag_name || "").replace(/^v/, "")} · ${(exe.size / 1048576).toFixed(1).replace(".", ",")} MB · Windows 10 e 11`;
+    const v = String(rel.tag_name || "").replace(/^v/, ""), mb = (exe.size / 1048576).toFixed(1); MB = +mb;
+    $("info-baixar").textContent = `Versão ${v} · ${mb.replace(".", ",")} MB · Windows 10 e 11`;
+    // a demonstração de instalar mostra a versão e o tamanho de hoje, sem precisar mexer no site a cada versão
+    document.querySelectorAll(".v-num").forEach((e) => { e.textContent = v; });
+    document.querySelectorAll(".v-mb").forEach((e) => { e.textContent = mb.replace(".", ","); });
   }).catch(() => {});
 
 /* ───── títulos em palavras ───── */
@@ -59,7 +64,7 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = {"otimizar":[0.2548,0.4779],"confirmar":[0.3738,0.7691],"fechar-pronto":[0.3698,0.679],"menu-diagnostico":[0.0719,0.2073],"corrigir":[0.9108,0.5331],"manter":[0.3704,0.6146],"menu-jogo":[0.0719,0.4244],"chave":[0.5487,0.8979],"menu-fallen":[0.0864,0.428],"aplicar":[0.2642,0.448],"menu-partida":[0.0719,0.5488],"salto":0.5244,"menu-drivers":[0.0719,0.6024],"atualizar":[0.2642,0.748],"menu-painel":[0.0719,0.161]};
+const PT = {"otimizar":[0.2691,0.4282],"confirmar":[0.375,0.7448],"fechar-pronto":[0.3708,0.6813],"menu-diagnostico":[0.0768,0.2073],"corrigir":[0.9108,0.4856],"manter":[0.3714,0.6155],"menu-jogo":[0.0768,0.5805],"chave":[0.5549,0.9028],"menu-fallen":[0.0926,0.5451],"aplicar":[0.2794,0.4016],"menu-partida":[0.0768,0.6659],"salto":0.4951,"menu-drivers":[0.0768,0.7195],"atualizar":[0.281,0.7095],"menu-painel":[0.0768,0.161]};
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
 // modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha · 6 flash do CS (na volta, só troca)
@@ -299,7 +304,7 @@ function instalar() {
   iSeta.style.transform = `translate(${mix(ax, bx, t).toFixed(1)}px, ${mix(ay, by, t).toFixed(1)}px)`;
   const d = lim((k - BAIXA[0]) / (BAIXA[1] - BAIXA[0])), q = lim((k - INSTALA[0]) / (INSTALA[1] - INSTALA[0]));
   iDown.style.transform = `scaleX(${d.toFixed(3)})`; inst.classList.toggle("baixou", d >= 1);
-  const mb = (d * 3.9).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
+  const mb = (d * MB).toFixed(1).replace(".", ","); if (mb !== instMb) iMb.textContent = instMb = mb;
   iProg.style.transform = `scaleX(${q.toFixed(3)})`; const pc = `${Math.round(q * 100)}%`; if (pc !== instPct) iPct.textContent = instPct = pc;
   const passo = k < BAIXA[1] ? 0 : fase < 4 ? 1 : 2;
   instPassos.forEach((li, j) => li.classList.toggle("on", j === passo));
