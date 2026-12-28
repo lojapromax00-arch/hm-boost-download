@@ -22,14 +22,14 @@
   <h2>O que o app guarda, e onde</h2>
   <p>Tudo fica no seu computador, na pasta de dados do app (<b>%APPDATA%\com.henrique.hmboost</b>) e em <b>Documentos\HM Boost</b>:</p>
   <ul>
-    <li>o valor original de cada ajuste que você liga, para poder desfazer; no limite de FPS por jogo, também o valor que o driver da NVIDIA tinha antes;</li>
+    <li>o valor original de cada ajuste que você liga, quais entraram no último grupo ligado de uma vez, para poder desfazer, e quais o Windows não deixou mudar; no limite de FPS por jogo, também o valor que o driver da NVIDIA tinha antes;</li>
     <li>o histórico do que o app fez (limpezas, ajustes, drivers, correções);</li>
     <li>os relatórios das suas partidas (FPS, quedas, temperatura da placa de vídeo, qual placa o jogo usou, programas que pesaram, quanto o próprio HM Boost gastou, se o OBS estava gravando ou transmitindo e, quando a rede engasga, qual programa usava mais a internet e quanto; nunca o que ele baixou, enviou ou acessou);</li>
     <li>os resultados dos testes de FPS, de internet, do mouse e do teclado (neste, só quantas teclas responderam e quais saíram dobradas, nunca o que você digita);</li>
     <li>os últimos testes de estresse (o que você escolheu testar, temperatura e consumo da placa de vídeo, ritmo do processador e se houve erro);</li>
     <li>quando você usa o guia da BIOS, qual opção foi mudar e como ela estava antes e depois, para conferir se entrou;</li>
     <li>quando você limpa os arquivos de travamento, o código, os quatro números de detalhe, a data e o nome do arquivo de cada tela azul, para ainda dar para investigar; se o Windows apontou um driver, também o nome dele;</li>
-    <li>quando você usa a tela Achar o defeito, o dia em que abriu o teste de memória e o resultado do último conserto do Windows (os nomes dos arquivos do sistema que foram consertados);</li>
+    <li>quando você usa a tela Exames do PC, o dia em que abriu o teste de memória e o resultado do último conserto do Windows (os nomes dos arquivos do sistema que foram consertados);</li>
     <li>as suas preferências e um registro de erros do próprio app.</li>
   </ul>
   <p>A tela Gravar e transmitir lê a configuração e o registro que o OBS Studio grava no seu PC, só para mostrar o que o vídeo perdeu. Ela não abre a sua chave de transmissão e não muda nada no OBS.</p>
@@ -41,7 +41,7 @@
   <ul>
     <li><b>GitHub</b>: procurar e baixar atualizações do HM Boost.</li>
     <li><b>NVIDIA</b>: saber o driver mais novo para o modelo da sua placa de vídeo e baixar esse driver. Vai só o modelo da placa.</li>
-    <li><b>Microsoft</b>: procurar drivers pelo Windows Update e buscar o ícone de apps da Microsoft Store. Na tela Programas, a ferramenta oficial da Microsoft (winget) procura versões novas e baixa, para atualizar ou instalar, cada programa que você escolher do endereço do próprio fabricante. Na tela Achar o defeito, a mesma ferramenta instala o Visual C++ e o DirectX da Microsoft, e o conserto do Windows baixa dela os arquivos bons.</li>
+    <li><b>Microsoft</b>: procurar drivers pelo Windows Update e buscar o ícone de apps da Microsoft Store. Na tela Programas, a ferramenta oficial da Microsoft (winget) procura versões novas e baixa, para atualizar ou instalar, cada programa que você escolher do endereço do próprio fabricante. Na tela Exames do PC, a mesma ferramenta instala o Visual C++ e o DirectX da Microsoft, e o conserto do Windows baixa dela os arquivos bons.</li>
     <li><b>Intel</b>: baixar o assistente oficial de drivers, quando você pede.</li>
     <li><b>AMD e Realtek</b>: o app só abre a página oficial no seu navegador.</li>
     <li><b>Cloudflare</b>: o teste de internet baixa e envia dados de teste, sem nada seu. Durante partidas de jogos que não são da Valve (ou quando ela não responde), o app também manda um ping por segundo para medir a sua conexão.</li>
@@ -55,7 +55,7 @@
   <p>Para você não perder as medidas ao formatar, o app guarda uma cópia em <b>Documentos\HM Boost</b> com o histórico, os relatórios das partidas, os testes de FPS, as opções, a lista de ajustes ligados, as peças e o nome do computador. O HM Boost não recebe essa cópia. Se o seu Windows já leva a pasta Documentos para o OneDrive, ela vai junto, para a sua própria conta da Microsoft. Dá para desligar em Configurações, "Cópia automática". Em "Guardar cópia" você escolhe onde salvar.</p>
 
   <h2>Saves dos jogos</h2>
-  <p>Em Configurações, "Guardar saves" procura as pastas onde os jogos gravam o progresso (em Documentos, Jogos Salvos e AppData) e mostra o nome e o tamanho de cada uma. A procura só acontece quando você clica. O app copia os jogos que você escolher para a pasta que você escolher, junto com uma lista dos jogos e o nome do computador. Nada disso é enviado pela internet. "Trazer saves" põe de volta só os arquivos que faltam e nunca troca um que já existe.</p>
+  <p>Em Ferramentas, Cópia e restauração, "Guardar saves" procura as pastas onde os jogos gravam o progresso (em Documentos, Jogos Salvos e AppData) e mostra o nome e o tamanho de cada uma. A procura só acontece quando você clica. O app copia os jogos que você escolher para a pasta que você escolher, junto com uma lista dos jogos e o nome do computador. Nada disso é enviado pela internet. "Trazer saves" põe de volta só os arquivos que faltam e nunca troca um que já existe.</p>
 
   <h2>Wi-Fi e relatório para o provedor</h2>
   <p>Na tela Caminho da internet, o app lê a força do sinal, a faixa, o canal, o padrão e a largura do seu Wi-Fi. O botão "Contar" pede ao Windows a lista das redes em volta. O Windows trata essa lista como localização e pode pedir a sua permissão. O app só conta quantas redes há em cada canal: não mostra, não guarda e não envia o nome delas, nem calcula onde você está.</p>

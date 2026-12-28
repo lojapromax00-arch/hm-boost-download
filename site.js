@@ -64,7 +64,7 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = {"otimizar":[0.2691,0.4282],"confirmar":[0.4487,0.8976],"fechar-pronto":[0.5,0.9427],"menu-diagnostico":[0.0768,0.2073],"corrigir":[0.9108,0.4856],"manter":[0.3714,0.6155],"menu-jogo":[0.0768,0.5024],"chave":[0.5549,0.9028],"menu-fallen":[0.0926,0.4671],"aplicar":[0.2794,0.4016],"menu-partida":[0.0768,0.5878],"salto":0.5244,"menu-drivers":[0.0768,0.5634],"atualizar":[0.281,0.7095],"menu-painel":[0.0768,0.161]};
+const PT = {"otimizar":[0.2691,0.4344],"confirmar":[0.4487,0.8976],"fechar-pronto":[0.5,0.9427],"menu-diagnostico":[0.0768,0.2073],"corrigir":[0.9108,0.5248],"manter":[0.3721,0.6155],"menu-jogo":[0.0768,0.5024],"chave":[0.5549,0.9047],"menu-fallen":[0.0926,0.4671],"aplicar":[0.2794,0.4119],"menu-partida":[0.0768,0.5488],"salto":0.5244,"menu-drivers":[0.0768,0.6024],"atualizar":[0.281,0.7199],"menu-painel":[0.0768,0.161]};
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
 // modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha · 6 flash do CS (na volta, só troca)
