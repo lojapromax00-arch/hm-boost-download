@@ -7,7 +7,7 @@ const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const macio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const raiz = document.documentElement;
-let MB = 4.5;   // tamanho do instalador; o de verdade chega logo abaixo
+let MB = 4.6;   // tamanho do instalador; o de verdade chega logo abaixo
 
 // Versão mais nova direto do GitHub, para o botão baixar o instalador na hora.
 fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases/latest")
