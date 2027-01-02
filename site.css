@@ -28,7 +28,7 @@ p { text-wrap: pretty; }
 .com3d #cena { opacity: 1; }
 #leve { display: none; }
 .sem3d #cena { display: none; }
-.sem3d #palco { background: #0f1012 url(img/dobras.webp) right top / cover no-repeat; }
+.sem3d #palco { background: radial-gradient(80% 60% at 100% 0%, rgba(255, 255, 255, .06), transparent 70%), #0d0e11; }
 .sem3d #leve { display: block; position: absolute; inset: 0; overflow: hidden; perspective: 1400px; }
 #leve-tela { position: absolute; left: 50%; top: 50%; width: 1000px; height: 562px; margin: -281px 0 0 -500px; border-radius: 14px; overflow: hidden; background: #0f1012; outline: 12px solid #1a1b1e; will-change: transform; }
 #leve-tela > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
@@ -165,7 +165,7 @@ kbd { font: 600 .92em var(--texto); background: #e9eaed; color: var(--tinta); pa
 .i-aba { display: flex; align-items: center; gap: 7px; background: #fff; border-radius: 8px 8px 0 0; padding: 0 14px; height: 30px; align-self: flex-end; font-weight: 600; }
 .i-aba img { width: 16px; }
 .i-end { flex: 1; background: #fff; border-radius: 99px; padding: 5px 14px; color: #73757d; }
-.i-site { height: calc(100% - 38px); padding: 30px 44px; background: #0f1012 url(img/dobras.webp) right top / cover no-repeat; }
+.i-site { height: calc(100% - 38px); padding: 30px 44px; background: radial-gradient(80% 60% at 100% 0%, rgba(255, 255, 255, .06), transparent 70%), #0d0e11; }
 .i-site-barra { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .i-site-barra img { width: 104px; }
 .i-site h4 { margin-top: 92px; font: 650 52px/.98 var(--titulo); letter-spacing: -.045em; max-width: 9.5em; }

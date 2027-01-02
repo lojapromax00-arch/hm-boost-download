@@ -162,7 +162,7 @@ function modoLeve() {
   marcar(); setTimeout(precarregar, 1500);
 }
 if (cena) {
-  Promise.all([cena.carregar(0, FOTOS[0]), cena.parede("img/dobras.webp").catch(() => {})]).then(() => {
+  Promise.all([cena.carregar(0, FOTOS[0])]).then(() => {
     raiz.classList.add("com3d"); marcar();
     foto.src = "img/cs2-mirage.jpg";
     // as outras telas entram uma de cada vez, sem travar a primeira

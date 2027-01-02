@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="f" x2="0" y2="1"><stop stop-color="#363a42"/><stop offset="1" stop-color="#14151a"/></linearGradient>
+<linearGradient id="w" gradientUnits="userSpaceOnUse" x1="150" y1="120" x2="260" y2="400"><stop stop-color="#fff"/><stop offset="1" stop-color="#c6cbd5"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="170" y1="390" x2="370" y2="140"><stop stop-color="#1c5be6"/><stop offset=".55" stop-color="#2f7bff"/><stop offset="1" stop-color="#74b0ff"/></linearGradient>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><path d="M123 100H177Q188 100 188 111V213Q188 217 192 217H320Q324 217 324 213V111Q324 100 335 100H389Q400 100 400 111V401Q400 412 389 412H335Q324 412 324 401V299Q324 295 320 295H192Q188 295 188 299V401Q188 412 177 412H123Q112 412 112 401V111Q112 100 123 100Z" fill="#fff"/><path d="M314 0V217C308 265.36 204 246.64 198 295V512" fill="none" stroke="#000" stroke-width="20"/></mask></defs>
+<rect width="512" height="512" rx="116" fill="url(#f)"/>
+<g transform="translate(49.76 0) skewX(-11)"><g mask="url(#m)"><path d="M0 0H512V512H0Z" fill="url(#w)"/><path d="M314 0V217C308 265.36 204 246.64 198 295V512H512V0Z" fill="url(#b)"/></g></g></svg>
