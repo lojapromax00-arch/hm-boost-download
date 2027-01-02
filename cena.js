@@ -30,7 +30,7 @@ vec3 tela(vec2 uv, float lod){
 float dentro(vec2 u){ vec2 d = abs(u - .5); return smoothstep(.5, .497, max(d.x, d.y)); }
 // onde ler cada tela e quanto da segunda aparece, conforme o tipo de passagem
 void passagem(vec2 uv, out vec2 ua, out vec2 ub, out float m){
-  ua = ub = uv; m = uRola; float pag = step(.168, uv.x);
+  ua = ub = uv; m = uRola; float pag = step(.232, uv.x);
   if (uModo == 1.) ub.y -= (1. - uRola) * .03 * pag;                                   // troca de página
   else if (uModo == 2.) { float r = uRola * 2.2; m = smoothstep(r, r - .05, length((uv - uRato.xy) * vec2(1.778, 1.))) * step(.001, uRola); }   // luz que abre a partir do mouse
   else if (uModo == 3.) { ub = (uv - .5) / mix(.8, 1., uRola) + .5; m = uRola * max(dentro(ub), step(.999, uRola)); }      // janela abrindo
@@ -277,6 +277,8 @@ export function criarCena(canvas, { forcar = false } = {}) {
     fonte(); while (x.measureText("HM Boost").width > 1980 && tam > 200) { tam -= 8; fonte(); }
     x.fillText("HM Boost", 1024, 440); }
   const tNome = nova(); subir(tNome, letreiro, gl.RGBA8);
+  // assim que a marca chega, o nome gigante passa a ser o desenho dela
+  { const marca = new Image(); marca.onload = () => { const x = letreiro.getContext("2d"), l = 1960, a = l * marca.naturalHeight / marca.naturalWidth; x.fillStyle = "#000"; x.fillRect(0, 0, 2048, 512); x.drawImage(marca, (2048 - l) / 2, 440 - a, l, a); subir(tNome, letreiro, gl.RGBA8); dispatchEvent(new Event("hm-marca")); }; marca.src = "img/nome-3d.svg"; }
 
   // as dobras da parede ficam sempre ligadas na unidade 4
   const tDob = nova(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([15, 16, 18, 255])); gl.generateMipmap(gl.TEXTURE_2D);

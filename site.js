@@ -7,7 +7,7 @@ const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const macio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const raiz = document.documentElement;
-let MB = 4.6;   // tamanho do instalador; o de verdade chega logo abaixo
+let MB = 5.3;   // tamanho do instalador; o de verdade chega logo abaixo
 
 // Versão mais nova direto do GitHub, para o botão baixar o instalador na hora.
 fetch("https://api.github.com/repos/lojapromax00-arch/hm-boost-download/releases/latest")
@@ -64,13 +64,13 @@ $("app").style.top = `${(INI[2] + .25) * 100}vh`;
 /* ───── o mouse que usa o app dentro do monitor ─────
    A rolagem leva o mouse até o botão; quando ele chega, o app responde como na vida real.
    Os pontos vêm das fotos (frações da tela), e cada passo diz qual foto o app mostra depois do clique. */
-const PT = {"otimizar":[0.2691,0.4344],"confirmar":[0.4487,0.8976],"fechar-pronto":[0.5,0.9427],"menu-diagnostico":[0.0768,0.2073],"corrigir":[0.9108,0.5248],"manter":[0.3721,0.6155],"menu-jogo":[0.0768,0.5024],"chave":[0.5549,0.9047],"menu-fallen":[0.0926,0.4671],"aplicar":[0.2794,0.4119],"menu-partida":[0.0768,0.5488],"salto":0.5244,"menu-drivers":[0.0768,0.6024],"atualizar":[0.281,0.7199],"menu-painel":[0.0768,0.161]};
+const PT = {"otimizar":[0.2935,0.6817],"confirmar":[0.2555,0.4917],"fechar-pronto":[0.2513,0.4917],"menu-diagnostico":[0.0926,0.5573],"corrigir":[0.9108,0.7096],"manter":[0.3725,0.6262],"menu-jogo":[0.0374,0.2341],"chave":[0.3361,0.493],"menu-fallen":[0.1314,0.3207],"aplicar":[0.3368,0.4578],"menu-partida":[0.0374,0.2988],"salto":0.4549,"menu-drivers":[0.0374,0.4927],"atualizar":[0.3481,0.4538],"menu-painel":[0.0374,0.1695]};
 const T = { inicio: 0, confirma: 1, ot1: 2, ot2: 3, pronto: 4, inicio2: 5, diag: 6, diag1: 7, diag2: 8, jogo: 9, jogo2: 10, fallen: 11, fallen2: 12, cs2: 13, partida: 14, partida2: 15, drivers: 16, drivers2: 17, drivers3: 18, claro: 19 };
 const naParada = (i, f) => INI[i] + TEMPO[i][0] * f, naViagem = (i, f) => INI[i] + TEMPO[i][0] + TEMPO[i][1] * f;
 // modo: 0 só troca · 1 página nova · 2 luz que abre do mouse · 3 janela abre · 4 janela fecha · 6 flash do CS (na volta, só troca)
 const PASSOS = [
   { p: naParada(2, .10), em: "otimizar", foto: T.confirma, ms: 240 },
-  // A Análise do PC: lê sozinha, mostra o que achou, a pessoa clica em Otimizar e vê o antes e depois.
+  // O Otimizar: lê sozinho, mostra a lista com caixinhas, a pessoa clica em Otimizar e vê o que ligou.
   { p: naParada(2, .26), foto: T.ot1, ms: 320 },
   { p: naParada(2, .48), em: "confirmar", foto: T.ot2, ms: 240 },
   { p: naParada(2, .62), foto: T.pronto, ms: 320 },
@@ -133,6 +133,7 @@ const q = new URLSearchParams(location.search);
 let cena = q.has("leve") ? null : criarCena($("cena"), { forcar: q.has("3d") });
 let sujo = true;
 const marcar = () => { sujo = true; };
+addEventListener("hm-marca", marcar);
 
 // a tela do jogo: o vídeo do CS2 com a pastilha de FPS do overlay por cima
 const jogo = document.createElement("canvas"); jogo.width = 1280; jogo.height = 720;
@@ -366,6 +367,8 @@ function quadro(t) {
     // no fim da página o rodapé empurra o texto para cima: a cena sobe junto, para o título não cobrir o monitor
     const sobe = Math.min(0, fim.getBoundingClientRect().bottom - innerHeight);
     if (sobe !== palcoSobe) { palcoSobe = sobe; palco.style.transform = sobe ? `translate3d(0,${sobe.toFixed(1)}px,0)` : ""; }
+    // e a barra some quando o título chega nela: os dois se misturavam, e o botão Baixar grande está logo abaixo
+    raiz.classList.toggle("sem-barra", sobe < 0 && fim.querySelector("h2").getBoundingClientRect().top < 84);
   }
   if (!sujo && !video._on) return;
   const k = calmo ? 1 : 1 - Math.exp(-dt / 95);
